@@ -1,0 +1,22 @@
+# Build outputs
+build/
+*.o
+*.elf
+*.hex
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# VS Code local settings
+.vscode/.browse.c_cpp.db*
+.vscode/ipch/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# OS
+.DS_Store

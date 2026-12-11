@@ -1,0 +1,20 @@
+
+{
+    "version": 4,
+    "configurations": [
+        {
+            "name": "ATmega128",
+            "compilerPath": "C:/Microchip/avr8-gnu-toolchain-win32_x86_64/bin/avr-gcc.exe",
+            "cStandard": "gnu11",
+            "intelliSenseMode": "gcc-x64",
+            "defines": [
+                "__AVR_ATmega128__",
+                "F_CPU=14745600UL"
+            ],
+            "includePath": [
+                "${workspaceFolder}/**"
+            ]
+        }
+    ]
+}
+

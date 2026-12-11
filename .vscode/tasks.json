@@ -1,0 +1,52 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "make",
+      "args": [
+        "all",
+        "F_CPU=14745600UL"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "flash",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "tools/ih_boot.py",
+        "-p",
+        "${input:comPort}",
+        "build/main.hex"
+      ],
+      "dependsOn": "build",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "clean",
+      "type": "shell",
+      "command": "make clean",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "comPort",
+      "type": "promptString",
+      "description": "부트로더 보드의 COM 포트 (장치관리자 확인)",
+      "default": "COM5"
+    }
+  ]
+}
