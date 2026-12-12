@@ -127,9 +127,7 @@ void PCMON_Init(void)
     /* USART1 비동기, 8 data bits, 1 stop bit, no parity */
     UCSR1A = 0;
 
-    UCSR1C = (1 << UMSEL1)
-           | (1 << UCSZ11)
-           | (1 << UCSZ10);
+    UCSR1C = (1 << UCSZ11) | (1 << UCSZ10);
 
     /* 송신 활성화 */
     UCSR1B = (1 << TXEN1);

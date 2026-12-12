@@ -6,6 +6,30 @@
 #error "F_CPU is not defined"
 #endif
 
+/* Occupancy Detection State */
+typedef enum
+{
+    OCCUPANCY_NORMAL = 0,
+    OCCUPANCY_OBJECT,
+    OCCUPANCY_OCCUPANT,
+    OCCUPANCY_CHECK
+} OccupancyState;
+
+/* Temperature State */
+typedef enum
+{
+    TEMP_NORMAL = 0,
+    TEMP_WARNING,
+    TEMP_DANGER
+} TemperatureState;
+
+/* Collision State */
+typedef enum
+{
+    COLLISION_NORMAL = 0,
+    COLLISION_DETECTED
+} CollisionState;
+
 /* HC-SR04 */
 #define US_TRIG_DDR     DDRC
 #define US_TRIG_PORT    PORTC
