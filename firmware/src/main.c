@@ -157,6 +157,7 @@ int main(void)
         /* PC 모니터 */
         PCMON_Update(
         system_mode,
+        occupancy_state,
         us_status,
         distance_tenths,
         pir_state

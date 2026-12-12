@@ -7,6 +7,7 @@
 void PCMON_Init(void);
 
 void PCMON_Update(SystemMode system_mode,
+                  OccupancyState occupancy_state,
                   US_Status us_status,
                   uint16_t distance_tenths_cm,
                   uint8_t pir_state);

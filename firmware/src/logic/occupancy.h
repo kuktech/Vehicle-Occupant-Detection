@@ -32,4 +32,6 @@ OccupancyState Occupancy_Classify(
     uint8_t pir_detected
 );
 
+void Occupancy_ResetDetection(void);
+
 #endif

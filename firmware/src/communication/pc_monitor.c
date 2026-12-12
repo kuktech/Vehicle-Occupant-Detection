@@ -90,7 +90,7 @@ static void PCMON_DrawScreen(void)
     PCMON_WriteAt(4, 17, "MONITOR MODE", 20);
 
     PCMON_WriteAt(6, 1, "[ SENSOR INFORMATION ]", 30);
-    PCMON_WriteAt(7, 1, "STATUS       :", 20);
+    PCMON_WriteAt(7, 1, "Seat STATUS :", 15);
     PCMON_WriteAt(8, 1, "ULTRASONIC :", 15);
     PCMON_WriteAt(9, 1, "PIR        :", 15);
 
@@ -126,19 +126,20 @@ void PCMON_Init(void)
 
 /* 센서 데이터 갱신 */
 void PCMON_Update(SystemMode system_mode,
+                  OccupancyState occupancy_state,
                   US_Status us_status,
                   uint16_t distance_tenths_cm,
                   uint8_t pir_state)
-{   
+{
     /* 시스템 모드 */
     switch (system_mode)
     {
         case SYSTEM_MODE_DRIVING:
-            PCMON_WriteAt(4, 17, "0 : DRIVING MODE", 20);
+            PCMON_WriteAt(4, 17, "DRIVING MODE", 20);
             break;
 
         case SYSTEM_MODE_MONITORING:
-            PCMON_WriteAt(4, 17, "1 : MONITOR MODE", 20);
+            PCMON_WriteAt(4, 17, "MONITOR MODE", 20);
             break;
 
         default:
@@ -146,48 +147,66 @@ void PCMON_Update(SystemMode system_mode,
             break;
     }
 
+    /* 센서 융합 최종 판정 */
+    switch (occupancy_state)
+    {
+        case OCCUPANCY_OBJECT:
+            PCMON_WriteAt(7, 17, "OBJECT", 18);
+            break;
+
+        case OCCUPANCY_OCCUPANT:
+            PCMON_WriteAt(7, 17, "OCCUPANT", 18);
+            break;
+
+        case OCCUPANCY_NORMAL:
+            PCMON_WriteAt(7, 17, "NORMAL", 18);
+            break;
+
+        case OCCUPANCY_CHECK:
+            PCMON_WriteAt(7, 17, "CHECK", 18);
+            break;
+
+        default:
+            PCMON_WriteAt(7, 17, "UNKNOWN", 18);
+            break;
+    }
+
     /* 초음파 센서 */
     switch (us_status)
     {
         case US_OK:
-            PCMON_SetCursor(7, 15);
-
+            PCMON_SetCursor(8, 15);
             PCMON_SendString("OK  ");
 
-            // 정수 부분
             PCMON_SendNumber(distance_tenths_cm / 10);
-
             PCMON_SendChar('.');
-
-            // 소수점 첫째 자리
             PCMON_SendChar('0' + (distance_tenths_cm % 10));
 
             PCMON_SendString(" cm");
-
             PCMON_SendString("       ");
             break;
 
         case US_NO_ECHO:
-            PCMON_WriteAt(7, 15, "NO ECHO", 18);
+            PCMON_WriteAt(8, 15, "NO ECHO", 18);
             break;
 
         case US_ECHO_STUCK:
-            PCMON_WriteAt(7, 15, "ECHO STUCK", 18);
+            PCMON_WriteAt(8, 15, "ECHO STUCK", 18);
             break;
 
         default:
-            PCMON_WriteAt(7, 15, "UNKNOWN", 18);
+            PCMON_WriteAt(8, 15, "UNKNOWN", 18);
             break;
     }
 
     /* PIR 센서 */
     if (pir_state)
     {
-        PCMON_WriteAt(8, 15, "DETECTED", 18);
+        PCMON_WriteAt(9, 15, "DETECTED", 18);
     }
     else
     {
-        PCMON_WriteAt(8, 15, "NOT DETECTED", 18);
+        PCMON_WriteAt(9, 15, "NOT DETECTED", 18);
     }
 }
 

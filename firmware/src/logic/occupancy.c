@@ -2,9 +2,10 @@
 
 static uint16_t candidate_elapsed_ms = 0;
 
-static OccupancyFilterStatus occupancy_status =
-    OCC_FILTER_CLEAR;
+static OccupancyFilterStatus occupancy_status = OCC_FILTER_CLEAR;
 
+static uint8_t detection_latched = 0;
+static OccupancyState latched_state = OCCUPANCY_NORMAL;
 
 /* 점유 감지 필터 초기화 */
 void Occupancy_Init(void)
@@ -93,10 +94,19 @@ OccupancyState Occupancy_Classify(
     uint8_t pir_detected
 )
 {
-    /* PIR 감지 시 초음파 결과와 관계없이 탑승자로 판정 */
+    /* 이전 감지 결과가 유지 중이면 그대로 반환 */
+    if (detection_latched)
+    {
+        return latched_state;
+    }
+
+    /* PIR 감지: 탑승자 판정 */
     if (pir_detected == 1)
     {
-        return OCCUPANCY_OCCUPANT;
+        latched_state = OCCUPANCY_OCCUPANT;
+        detection_latched = 1;
+
+        return latched_state;
     }
 
     /* 초음파 측정 오류 */
@@ -105,10 +115,13 @@ OccupancyState Occupancy_Classify(
         return OCCUPANCY_CHECK;
     }
 
-    /* 초음파 감지 확정 + PIR 미감지 */
+    /* 초음파 감지 확정: 물체 판정 */
     if (us_filter_status == OCC_FILTER_CONFIRMED)
     {
-        return OCCUPANCY_OBJECT;
+        latched_state = OCCUPANCY_OBJECT;
+        detection_latched = 1;
+
+        return latched_state;
     }
 
     /* 초음파 감지 후보 */
@@ -117,6 +130,14 @@ OccupancyState Occupancy_Classify(
         return OCCUPANCY_CHECK;
     }
 
-    /* 초음파 미감지 + PIR 미감지 */
     return OCCUPANCY_NORMAL;
+}
+
+void Occupancy_ResetDetection(void)
+{
+    detection_latched = 0;
+    latched_state = OCCUPANCY_NORMAL;
+
+    candidate_elapsed_ms = 0;
+    occupancy_status = OCC_FILTER_CLEAR;
 }
