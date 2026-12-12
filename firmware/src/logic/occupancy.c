@@ -12,6 +12,9 @@ void Occupancy_Init(void)
 {
     candidate_elapsed_ms = 0;
     occupancy_status = OCC_FILTER_CLEAR;
+
+    detection_latched = 0;
+    latched_state = OCCUPANCY_NORMAL;
 }
 
 
@@ -88,19 +91,32 @@ uint16_t Occupancy_GetElapsedTime(void)
 
 
 /* 초음파 + PIR 센서 융합 판정 */
+
+/* 초음파 + PIR 센서 융합 판정 */
 OccupancyState Occupancy_Classify(
     US_Status us_status,
     OccupancyFilterStatus us_filter_status,
     uint8_t pir_detected
 )
 {
-    /* 이전 감지 결과가 유지 중이면 그대로 반환 */
+    /* 이미 감지 결과가 확정된 경우 */
     if (detection_latched)
     {
+        /*
+         * OBJECT 판정 이후 PIR이 감지되면
+         * OCCUPANT로 상태 승격
+         */
+        if (latched_state == OCCUPANCY_OBJECT &&
+            pir_detected == 1)
+        {
+            latched_state = OCCUPANCY_OCCUPANT;
+        }
+
+        /* 기존 최종 판정 유지 */
         return latched_state;
     }
 
-    /* PIR 감지: 탑승자 판정 */
+    /* PIR 감지 시 탑승자 판정 */
     if (pir_detected == 1)
     {
         latched_state = OCCUPANCY_OCCUPANT;
@@ -130,8 +146,10 @@ OccupancyState Occupancy_Classify(
         return OCCUPANCY_CHECK;
     }
 
+    /* 두 센서 모두 미감지 */
     return OCCUPANCY_NORMAL;
 }
+
 
 void Occupancy_ResetDetection(void)
 {
