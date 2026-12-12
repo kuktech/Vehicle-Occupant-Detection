@@ -12,11 +12,10 @@
                 "F_CPU=14745600UL"
             ],
             "includePath": [
-                "${workspaceFolder}/**",
-                "${workspaceFolder}/src",
-                "${workspaceFolder}/src/**"
+                "${workspaceFolder}/firmware/include",
+                "${workspaceFolder}/firmware/src",
+                "${workspaceFolder}/firmware/src/**"
             ]
         }
     ]
 }
-

@@ -1,39 +1,59 @@
-# ATmega128 + IH 시리얼 부트로더용 Makefile
+
+# ATmega128 + IH Serial Bootloader
 MCU     ?= atmega128
-# F_CPU는 보드 크리스탈에 맞게 수정할 것
 F_CPU   ?= 14745600UL
 PORT    ?= COM5
 
 TARGET  := build/main
-SRC     := $(wildcard src/*.c)
-OBJ     := $(SRC:src/%.c=build/%.o)
 
+# firmware/src 하위의 모든 C 파일 검색
+SRC     := $(shell find firmware/src -type f -name '*.c')
+
+# 원본 디렉터리 구조를 build 내부에도 유지
+OBJ     := $(patsubst firmware/src/%.c,build/%.o,$(SRC))
+
+# 컴파일 옵션
 CFLAGS  := -mmcu=$(MCU) -DF_CPU=$(F_CPU) -std=gnu11 -Os -Wall -Wextra \
-           -ffunction-sections -fdata-sections
+           -ffunction-sections -fdata-sections \
+           -Ifirmware/include \
+           -Ifirmware/src
+		   -MMD -MP
+
 LDFLAGS := -mmcu=$(MCU) -Wl,--gc-sections
 
 all: $(TARGET).hex size
 
-build/%.o: src/%.c | build
+# C 소스 파일 컴파일
+build/%.o: firmware/src/%.c
+	mkdir -p $(dir $@)
 	avr-gcc $(CFLAGS) -c $< -o $@
 
+DEP := $(OBJ:.o=.d)
+
+# ELF 링크
 $(TARGET).elf: $(OBJ)
 	avr-gcc $(LDFLAGS) $^ -o $@
 
-# .eeprom/.fuse 등은 반드시 제외: 원본 부트로더 툴은 04(선형주소) 레코드와 0x1E000 이상 주소를 처리하지 못함
+# HEX 생성
 $(TARGET).hex: $(TARGET).elf
 	avr-objcopy -O ihex -j .text -j .data $< $@
 
+# 메모리 사용량
 size: $(TARGET).elf
 	avr-size -A $<
 
+# 부트로더 업로드
 flash: $(TARGET).hex
 	python tools/ih_boot.py -p $(PORT) $<
 
+# 빌드 디렉터리
 build:
 	mkdir -p build
 
+# 빌드 결과 삭제
 clean:
 	rm -rf build
 
 .PHONY: all size flash clean
+
+-include $(DEP)

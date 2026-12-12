@@ -1,0 +1,40 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+#include "common.h"
+
+/* Clock */
+#ifndef F_CPU
+#error "F_CPU is not defined"
+#endif
+
+/* HC-SR04 */
+#define US_TRIG_DDR     DDRC
+#define US_TRIG_PORT    PORTC
+#define US_TRIG_PIN     PC4
+
+#define US_ECHO_DDR     DDRC
+#define US_ECHO_PORT    PORTC
+#define US_ECHO_PIN     PC5
+
+/* HC-SR501 */
+#define PIR_DDR         DDRE
+#define PIR_PORT        PORTE
+#define PIR_PIN         PE6
+
+/* LCD */
+#define LCD_WDATA PORTA     // LCD 데이터 포트 정의
+#define LCD_WINST PORTA
+#define LCD_CTRL PORTG      // LCD 제어 신호 정의
+
+#define LCD_EN 0            // Enable 신호
+#define LCD_RW 1            // 데이터(1)/명령어(0)
+#define LCD_RS 2            // 읽기(1)/쓰기(0)
+
+#define On 1                // 불리언 상수 정의
+#define Off 0
+
+#define RIGHT 1
+#define LEFT 0
+
+#endif
