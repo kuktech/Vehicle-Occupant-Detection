@@ -12,7 +12,9 @@
                 "F_CPU=14745600UL"
             ],
             "includePath": [
-                "${workspaceFolder}/**"
+                "${workspaceFolder}/**",
+                "${workspaceFolder}/src",
+                "${workspaceFolder}/src/**"
             ]
         }
     ]
