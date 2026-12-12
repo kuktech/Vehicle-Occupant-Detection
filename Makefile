@@ -16,7 +16,7 @@ OBJ     := $(patsubst firmware/src/%.c,build/%.o,$(SRC))
 CFLAGS  := -mmcu=$(MCU) -DF_CPU=$(F_CPU) -std=gnu11 -Os -Wall -Wextra \
            -ffunction-sections -fdata-sections \
            -Ifirmware/include \
-           -Ifirmware/src
+           -Ifirmware/src \
 		   -MMD -MP
 
 LDFLAGS := -mmcu=$(MCU) -Wl,--gc-sections

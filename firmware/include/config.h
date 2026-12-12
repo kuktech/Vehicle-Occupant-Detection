@@ -1,8 +1,6 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-#include "common.h"
-
 /* Clock */
 #ifndef F_CPU
 #error "F_CPU is not defined"
