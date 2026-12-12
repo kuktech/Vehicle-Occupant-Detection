@@ -1,3 +1,4 @@
+
 #include "common.h"
 #include "drivers.h"
 #include "logic/occupancy.h"
@@ -39,7 +40,13 @@ int main(void)
 
     US_Status us_status;
 
-    OccupancyFilterStatus occupancy_status;
+    /* 초음파 센서 내부 필터 상태 */
+    OccupancyFilterStatus us_filter_status;
+
+    /* 최종 센서 융합 상태 */
+    OccupancyState occupancy_state;
+
+    SystemMode system_mode = SYSTEM_MODE_MONITORING;
 
     LCD_Init();
 
@@ -52,6 +59,7 @@ int main(void)
 
     LCD_Clear();
 
+
     while (1)
     {
         /* 센서 측정 */
@@ -59,9 +67,19 @@ int main(void)
 
         pir_state = PIR_Read();
 
-        /* 초음파 점유 판정 */
-        occupancy_status =
+
+        /* 초음파 센서 자체 감지 필터 */
+        us_filter_status =
             Occupancy_Update(us_status, distance_tenths);
+
+
+        /* 초음파 + PIR 센서 융합 */
+        occupancy_state =
+            Occupancy_Classify(
+                us_status,
+                us_filter_status,
+                pir_state
+            );
 
 
         /* 첫 번째 줄: 초음파 거리 */
@@ -89,19 +107,33 @@ int main(void)
         }
 
 
-        /* 두 번째 줄: 점유 감지 상태 */
+        /* 두 번째 줄: 최종 점유 상태 */
         LCD_Pos(1, 0);
 
-        switch (occupancy_status)
+        switch (occupancy_state)
         {
-            case OCC_FILTER_CLEAR:
+            case OCCUPANCY_NORMAL:
 
-                LCD_PrintText("OCC: CLEAR      ");
+                LCD_PrintText("OCC: NORMAL     ");
 
                 break;
 
 
-            case OCC_FILTER_CANDIDATE:
+            case OCCUPANCY_OBJECT:
+
+                LCD_PrintText("OCC: OBJECT     ");
+
+                break;
+
+
+            case OCCUPANCY_OCCUPANT:
+
+                LCD_PrintText("OCC: OCCUPANT   ");
+
+                break;
+
+
+            case OCCUPANCY_CHECK:
 
                 LCD_PrintText("OCC: CHECK ");
 
@@ -109,14 +141,7 @@ int main(void)
                     Occupancy_GetElapsedTime()
                 );
 
-                LCD_PrintText("ms  ");
-
-                break;
-
-
-            case OCC_FILTER_CONFIRMED:
-
-                LCD_PrintText("OCC: DETECTED   ");
+                LCD_PrintText("ms");
 
                 break;
 
@@ -131,10 +156,12 @@ int main(void)
 
         /* PC 모니터 */
         PCMON_Update(
-            us_status,
-            distance_tenths,
-            pir_state
+        system_mode,
+        us_status,
+        distance_tenths,
+        pir_state
         );
+
 
         _delay_ms(US_SAMPLE_INTERVAL_MS);
     }

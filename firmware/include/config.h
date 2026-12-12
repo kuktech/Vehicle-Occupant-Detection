@@ -6,6 +6,12 @@
 #error "F_CPU is not defined"
 #endif
 
+typedef enum
+{
+    SYSTEM_MODE_DRIVING = 0,
+    SYSTEM_MODE_MONITORING = 1
+} SystemMode;
+
 /* Occupancy Detection State */
 typedef enum
 {

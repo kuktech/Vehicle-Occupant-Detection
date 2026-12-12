@@ -49,23 +49,18 @@ OccupancyFilterStatus Occupancy_Update(
     }
 
     /* 감지 임계거리 이상 감소했는지 확인 */
-    if (distance_difference >=
-        US_DETECTION_THRESHOLD_TENTHS_CM)
+    if (distance_difference >= US_DETECTION_THRESHOLD_TENTHS_CM)
     {
         /* 감지 후보 시간 누적 */
-        if (candidate_elapsed_ms <
-            US_DETECTION_VALID_TIME_MS)
+        if (candidate_elapsed_ms < US_DETECTION_VALID_TIME_MS)
         {
             candidate_elapsed_ms += US_SAMPLE_INTERVAL_MS;
         }
 
         /* 감지 유효 시간 충족 */
-        if (candidate_elapsed_ms >=
-            US_DETECTION_VALID_TIME_MS)
+        if (candidate_elapsed_ms >= US_DETECTION_VALID_TIME_MS)
         {
-            candidate_elapsed_ms =
-                US_DETECTION_VALID_TIME_MS;
-
+            candidate_elapsed_ms = US_DETECTION_VALID_TIME_MS;
             occupancy_status = OCC_FILTER_CONFIRMED;
         }
         else
@@ -88,4 +83,40 @@ OccupancyFilterStatus Occupancy_Update(
 uint16_t Occupancy_GetElapsedTime(void)
 {
     return candidate_elapsed_ms;
+}
+
+
+/* 초음파 + PIR 센서 융합 판정 */
+OccupancyState Occupancy_Classify(
+    US_Status us_status,
+    OccupancyFilterStatus us_filter_status,
+    uint8_t pir_detected
+)
+{
+    /* PIR 감지 시 초음파 결과와 관계없이 탑승자로 판정 */
+    if (pir_detected == 1)
+    {
+        return OCCUPANCY_OCCUPANT;
+    }
+
+    /* 초음파 측정 오류 */
+    if (us_status != US_OK)
+    {
+        return OCCUPANCY_CHECK;
+    }
+
+    /* 초음파 감지 확정 + PIR 미감지 */
+    if (us_filter_status == OCC_FILTER_CONFIRMED)
+    {
+        return OCCUPANCY_OBJECT;
+    }
+
+    /* 초음파 감지 후보 */
+    if (us_filter_status == OCC_FILTER_CANDIDATE)
+    {
+        return OCCUPANCY_CHECK;
+    }
+
+    /* 초음파 미감지 + PIR 미감지 */
+    return OCCUPANCY_NORMAL;
 }

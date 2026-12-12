@@ -83,32 +83,19 @@ static void PCMON_DrawScreen(void)
     PCMON_SendString("\x1B[2J");
     PCMON_SendString("\x1B[H");
 
-    PCMON_WriteAt(1, 1,
-                  "VEHICLE OCCUPANT MONITOR", 30);
+    PCMON_WriteAt(1, 1, "VEHICLE OCCUPANT MONITOR", 30);
+    PCMON_WriteAt(2, 1, "------------------------------", 30);
 
-    PCMON_WriteAt(2, 1,
-                  "------------------------------", 30);
+    PCMON_WriteAt(4, 1, "SYSTEM STATUS :", 20);
+    PCMON_WriteAt(4, 17, "MONITOR MODE", 20);
 
-    PCMON_WriteAt(4, 1,
-                  "SYSTEM STATUS :", 20);
+    PCMON_WriteAt(6, 1, "[ SENSOR INFORMATION ]", 30);
+    PCMON_WriteAt(7, 1, "STATUS       :", 20);
+    PCMON_WriteAt(8, 1, "ULTRASONIC :", 15);
+    PCMON_WriteAt(9, 1, "PIR        :", 15);
 
-    PCMON_WriteAt(4, 17,
-                  "SENSOR TEST MODE", 20);
-
-    PCMON_WriteAt(6, 1,
-                  "[ SENSOR INFORMATION ]", 30);
-
-    PCMON_WriteAt(7, 1,
-                  "ULTRASONIC :", 15);
-
-    PCMON_WriteAt(8, 1,
-                  "PIR        :", 15);
-
-    PCMON_WriteAt(10, 1,
-                  "------------------------------", 30);
-
-    PCMON_WriteAt(11, 1,
-                  "FUTURE MODULES : RESERVED", 30);
+    PCMON_WriteAt(11, 1, "------------------------------", 30);
+    PCMON_WriteAt(12, 1, "FUTURE MODULES : RESERVED", 30);
 }
 
 /* USART1 초기화 */
@@ -138,10 +125,27 @@ void PCMON_Init(void)
 
 
 /* 센서 데이터 갱신 */
-void PCMON_Update(US_Status us_status,
+void PCMON_Update(SystemMode system_mode,
+                  US_Status us_status,
                   uint16_t distance_tenths_cm,
                   uint8_t pir_state)
-{
+{   
+    /* 시스템 모드 */
+    switch (system_mode)
+    {
+        case SYSTEM_MODE_DRIVING:
+            PCMON_WriteAt(4, 17, "0 : DRIVING MODE", 20);
+            break;
+
+        case SYSTEM_MODE_MONITORING:
+            PCMON_WriteAt(4, 17, "1 : MONITOR MODE", 20);
+            break;
+
+        default:
+            PCMON_WriteAt(4, 17, "UNKNOWN MODE", 20);
+            break;
+    }
+
     /* 초음파 센서 */
     switch (us_status)
     {
