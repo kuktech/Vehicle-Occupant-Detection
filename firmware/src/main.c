@@ -1,3 +1,4 @@
+
 #include "common.h"
 
 #define UART1_BAUD 115200UL
