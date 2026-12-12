@@ -1,50 +1,81 @@
-
 #include "common.h"
+#include "drivers.h"
 
-#define UART1_BAUD 115200UL
-#define UART1_UBRR ((F_CPU / (16UL * UART1_BAUD)) - 1)
-
-void UART1_Init(void)
-{
-    // PD2(RXD1): Input
-    // PD3(TXD1): Output
-    DDRD &= ~(1 << PD2);
-    DDRD |= (1 << PD3);
-
-    // Baud rate 설정
-    UBRR1H = (uint8_t)(UART1_UBRR >> 8);
-    UBRR1L = (uint8_t)UART1_UBRR;
-
-    // 비동기, 8비트 데이터, 패리티 없음, 1 Stop bit
-    UCSR1A = 0x00;
-    UCSR1B = (1 << RXEN1) | (1 << TXEN1);
-    UCSR1C = (1 << UCSZ11) | (1 << UCSZ10);
-}
-
-void UART1_Transmit(char data)
-{
-    // 송신 버퍼가 빌 때까지 대기
-    while (!(UCSR1A & (1 << UDRE1)));
-
-    UDR1 = data;
-}
-
-void UART1_Print(const char *str)
+static void LCD_PrintText(const char *str)
 {
     while (*str)
     {
-        UART1_Transmit(*str++);
+        LCD_CHAR((uint8_t)*str++);
+    }
+}
+
+static void LCD_PrintNumber(uint16_t value)
+{
+    char digits[5];
+    uint8_t i = 0;
+
+    do
+    {
+        digits[i++] = '0' + (value % 10);
+        value /= 10;
+    }
+    while (value > 0 && i < 5);
+
+    while (i > 0)
+    {
+        LCD_CHAR(digits[--i]);
     }
 }
 
 int main(void)
 {
-    UART1_Init();
+    uint16_t distance = 0;
+    uint8_t pir_state;
+    US_Status us_status;
+
+    LCD_Init();
+
+    US_Init();
+    PIR_Init();
+
+    LCD_Clear();
 
     while (1)
     {
-        UART1_Print("ATmega128 USART1 Test OK\r\n");
+        // 센서 데이터 읽기
+        us_status = US_ReadDistance(&distance);
+        pir_state = PIR_Read();
 
-        _delay_ms(1000);
+        // 첫 번째 줄: 초음파 거리
+        LCD_Pos(0, 0);
+
+        if (us_status == US_OK)
+        {
+            LCD_PrintText("US: ");
+            LCD_PrintNumber(distance);
+            LCD_PrintText(" cm      ");
+        }
+        else if (us_status == US_NO_ECHO)
+        {
+            LCD_PrintText("US: NO ECHO     ");
+        }
+        else
+        {
+            LCD_PrintText("US: ECHO STUCK  ");
+        }
+
+        // 두 번째 줄: PIR 상태
+        LCD_Pos(1, 0);
+
+        if (pir_state)
+        {
+            LCD_PrintText("PIR: DETECTED   ");
+        }
+        else
+        {
+            LCD_PrintText("PIR: CLEAR      ");
+        }
+
+        _delay_ms(200);
     }
 }
