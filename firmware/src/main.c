@@ -1,5 +1,7 @@
 #include "common.h"
 #include "drivers.h"
+#include "logic/occupancy.h"
+
 
 static void LCD_PrintText(const char *str)
 {
@@ -8,6 +10,7 @@ static void LCD_PrintText(const char *str)
         LCD_CHAR((uint8_t)*str++);
     }
 }
+
 
 static void LCD_PrintNumber(uint16_t value)
 {
@@ -31,13 +34,19 @@ static void LCD_PrintNumber(uint16_t value)
 int main(void)
 {
     uint16_t distance_tenths = 0;
+
     uint8_t pir_state;
+
     US_Status us_status;
+
+    OccupancyFilterStatus occupancy_status;
 
     LCD_Init();
 
     US_Init();
     PIR_Init();
+
+    Occupancy_Init();
 
     PCMON_Init();
 
@@ -45,23 +54,27 @@ int main(void)
 
     while (1)
     {
-        // 센서 데이터 읽기
+        /* 센서 측정 */
         us_status = US_ReadDistance(&distance_tenths);
+
         pir_state = PIR_Read();
 
-        // 첫 번째 줄: 초음파 거리
+        /* 초음파 점유 판정 */
+        occupancy_status =
+            Occupancy_Update(us_status, distance_tenths);
+
+
+        /* 첫 번째 줄: 초음파 거리 */
         LCD_Pos(0, 0);
 
         if (us_status == US_OK)
         {
             LCD_PrintText("US: ");
 
-            // 정수 부분
             LCD_PrintNumber(distance_tenths / 10);
 
             LCD_CHAR('.');
 
-            // 소수점 첫째 자리
             LCD_CHAR('0' + (distance_tenths % 10));
 
             LCD_PrintText(" cm   ");
@@ -75,21 +88,54 @@ int main(void)
             LCD_PrintText("US: ECHO STUCK  ");
         }
 
-        // 두 번째 줄: PIR 상태
+
+        /* 두 번째 줄: 점유 감지 상태 */
         LCD_Pos(1, 0);
 
-        if (pir_state)
+        switch (occupancy_status)
         {
-            LCD_PrintText("PIR: DETECTED   ");
-        }
-        else
-        {
-            LCD_PrintText("PIR: CLEAR      ");
+            case OCC_FILTER_CLEAR:
+
+                LCD_PrintText("OCC: CLEAR      ");
+
+                break;
+
+
+            case OCC_FILTER_CANDIDATE:
+
+                LCD_PrintText("OCC: CHECK ");
+
+                LCD_PrintNumber(
+                    Occupancy_GetElapsedTime()
+                );
+
+                LCD_PrintText("ms  ");
+
+                break;
+
+
+            case OCC_FILTER_CONFIRMED:
+
+                LCD_PrintText("OCC: DETECTED   ");
+
+                break;
+
+
+            default:
+
+                LCD_PrintText("OCC: ERROR      ");
+
+                break;
         }
 
-        PCMON_Update(us_status, distance_tenths, pir_state);
 
-        _delay_ms(200);
+        /* PC 모니터 */
+        PCMON_Update(
+            us_status,
+            distance_tenths,
+            pir_state
+        );
+
+        _delay_ms(US_SAMPLE_INTERVAL_MS);
     }
 }
-

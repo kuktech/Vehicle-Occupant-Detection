@@ -5,5 +5,6 @@
 #include "drivers/sensors/pir.h"
 #include "drivers/sensors/ultrasonic.h"
 #include "communication/pc_monitor.h"
+#include "logic/occupancy.h"
 
 #endif /* DRIVERS_H */
