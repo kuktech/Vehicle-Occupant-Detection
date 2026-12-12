@@ -1,0 +1,179 @@
+
+#include "pc_monitor.h"
+
+
+#define PCMON_BAUD  115200UL
+#define PCMON_UBRR  ((F_CPU / (16UL * PCMON_BAUD)) - 1UL)
+
+/* UART1 문자 송신 */
+static void PCMON_SendChar(char data)
+{
+    while (!(UCSR1A & (1 << UDRE1)));
+
+    UDR1 = data;
+}
+
+/* UART1 문자열 송신 */
+static void PCMON_SendString(const char *str)
+{
+    while (*str)
+    {
+        PCMON_SendChar(*str++);
+    }
+}
+
+/* 정수 출력 */
+static void PCMON_SendNumber(uint16_t value)
+{
+    char digits[5];
+    uint8_t count = 0;
+
+    do
+    {
+        digits[count++] = '0' + (value % 10);
+        value /= 10;
+    }
+    while (value > 0 && count < 5);
+
+    while (count > 0)
+    {
+        PCMON_SendChar(digits[--count]);
+    }
+}
+
+/* ANSI 커서 위치 지정 */
+static void PCMON_SetCursor(uint8_t row, uint8_t col)
+{
+    PCMON_SendString("\x1B[");
+
+    PCMON_SendNumber(row);
+    PCMON_SendChar(';');
+    PCMON_SendNumber(col);
+
+    PCMON_SendChar('H');
+}
+
+/* 지정 위치에 고정 폭 문자열 출력 */
+static void PCMON_WriteAt(uint8_t row,
+                          uint8_t col,
+                          const char *str,
+                          uint8_t width)
+{
+    uint8_t count = 0;
+
+    PCMON_SetCursor(row, col);
+
+    while (*str && count < width)
+    {
+        PCMON_SendChar(*str++);
+        count++;
+    }
+
+    /* 이전 출력의 잔여 문자 제거 */
+    while (count < width)
+    {
+        PCMON_SendChar(' ');
+        count++;
+    }
+}
+
+/* 초기 화면 구성 */
+static void PCMON_DrawScreen(void)
+{
+    PCMON_SendString("\x1B[2J");
+    PCMON_SendString("\x1B[H");
+
+    PCMON_WriteAt(1, 1,
+                  "VEHICLE OCCUPANT MONITOR", 30);
+
+    PCMON_WriteAt(2, 1,
+                  "------------------------------", 30);
+
+    PCMON_WriteAt(4, 1,
+                  "SYSTEM STATUS :", 20);
+
+    PCMON_WriteAt(4, 17,
+                  "SENSOR TEST MODE", 20);
+
+    PCMON_WriteAt(6, 1,
+                  "[ SENSOR INFORMATION ]", 30);
+
+    PCMON_WriteAt(7, 1,
+                  "ULTRASONIC :", 15);
+
+    PCMON_WriteAt(8, 1,
+                  "PIR        :", 15);
+
+    PCMON_WriteAt(10, 1,
+                  "------------------------------", 30);
+
+    PCMON_WriteAt(11, 1,
+                  "FUTURE MODULES : RESERVED", 30);
+}
+
+/* USART1 초기화 */
+void PCMON_Init(void)
+{
+    /* PD2 = RXD1 입력 */
+    DDRD &= ~(1 << PD2);
+
+    /* PD3 = TXD1 출력 */
+    DDRD |= (1 << PD3);
+
+    /* Baud Rate 설정 */
+    UBRR1H = (uint8_t)(PCMON_UBRR >> 8);
+    UBRR1L = (uint8_t)PCMON_UBRR;
+
+    /* USART1 비동기, 8 data bits, 1 stop bit, no parity */
+    UCSR1A = 0;
+
+    UCSR1C = (1 << UMSEL1)
+           | (1 << UCSZ11)
+           | (1 << UCSZ10);
+
+    /* 송신 활성화 */
+    UCSR1B = (1 << TXEN1);
+
+    /* 화면 최초 1회 구성 */
+    PCMON_DrawScreen();
+}
+
+/* 센서 데이터 갱신 */
+void PCMON_Update(US_Status us_status,
+                  uint16_t distance_cm,
+                  uint8_t pir_state)
+{
+    /* 초음파 센서 */
+    switch (us_status)
+    {
+        case US_OK:
+            PCMON_SetCursor(7, 15);
+            PCMON_SendString("OK  ");
+            PCMON_SendNumber(distance_cm);
+            PCMON_SendString(" cm");
+            PCMON_SendString("       ");
+            break;
+
+        case US_NO_ECHO:
+            PCMON_WriteAt(7, 15, "NO ECHO", 18);
+            break;
+
+        case US_ECHO_STUCK:
+            PCMON_WriteAt(7, 15, "ECHO STUCK", 18);
+            break;
+
+        default:
+            PCMON_WriteAt(7, 15, "UNKNOWN", 18);
+            break;
+    }
+
+    /* PIR 센서 */
+    if (pir_state)
+    {
+        PCMON_WriteAt(8, 15, "DETECTED", 18);
+    }
+    else
+    {
+        PCMON_WriteAt(8, 15, "NOT DETECTED", 18);
+    }
+}

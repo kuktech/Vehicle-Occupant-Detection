@@ -38,6 +38,8 @@ int main(void)
     US_Init();
     PIR_Init();
 
+    PCMON_Init();
+
     LCD_Clear();
 
     while (1)
@@ -76,6 +78,7 @@ int main(void)
             LCD_PrintText("PIR: CLEAR      ");
         }
 
+        PCMON_Update(us_status, distance, pir_state);
         _delay_ms(200);
     }
 }
