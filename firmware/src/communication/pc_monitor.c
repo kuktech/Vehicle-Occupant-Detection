@@ -136,9 +136,10 @@ void PCMON_Init(void)
     PCMON_DrawScreen();
 }
 
+
 /* 센서 데이터 갱신 */
 void PCMON_Update(US_Status us_status,
-                  uint16_t distance_cm,
+                  uint16_t distance_tenths_cm,
                   uint8_t pir_state)
 {
     /* 초음파 센서 */
@@ -146,9 +147,19 @@ void PCMON_Update(US_Status us_status,
     {
         case US_OK:
             PCMON_SetCursor(7, 15);
+
             PCMON_SendString("OK  ");
-            PCMON_SendNumber(distance_cm);
+
+            // 정수 부분
+            PCMON_SendNumber(distance_tenths_cm / 10);
+
+            PCMON_SendChar('.');
+
+            // 소수점 첫째 자리
+            PCMON_SendChar('0' + (distance_tenths_cm % 10));
+
             PCMON_SendString(" cm");
+
             PCMON_SendString("       ");
             break;
 
@@ -175,3 +186,4 @@ void PCMON_Update(US_Status us_status,
         PCMON_WriteAt(8, 15, "NOT DETECTED", 18);
     }
 }
+

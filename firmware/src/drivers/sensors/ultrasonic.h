@@ -11,6 +11,7 @@ typedef enum
 } US_Status;
 
 void US_Init(void);
-US_Status US_ReadDistance(uint16_t *distance_cm);
+
+US_Status US_ReadDistance(uint16_t *distance_tenths_cm);
 
 #endif

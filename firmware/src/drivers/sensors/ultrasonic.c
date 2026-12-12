@@ -1,3 +1,4 @@
+
 #include "ultrasonic.h"
 
 #define US_TIMEOUT_TICKS \
@@ -25,7 +26,7 @@ void US_Init(void)
     TCNT3 = 0;
 }
 
-US_Status US_ReadDistance(uint16_t *distance_cm)
+US_Status US_ReadDistance(uint16_t *distance_tenths_cm)
 {
     uint16_t ticks;
     uint32_t pulse_us;
@@ -47,7 +48,7 @@ US_Status US_ReadDistance(uint16_t *distance_cm)
 
     // ECHO 상승 대기
     TCNT3 = 0;
-    TCCR3B = (1 << CS31);  // Prescaler 8
+    TCCR3B = (1 << CS31);
 
     while (!(PINC & US_ECHO_MASK))
     {
@@ -77,8 +78,9 @@ US_Status US_ReadDistance(uint16_t *distance_cm)
     pulse_us = ((uint32_t)ticks * 8UL * 1000UL)
                / (F_CPU / 1000UL);
 
-    // 초음파 왕복 시간 기준 거리 환산
-    *distance_cm = (uint16_t)(pulse_us / 58UL);
+    // 거리 계산: 0.1cm 단위, 반올림 적용
+    *distance_tenths_cm =
+        (uint16_t)((pulse_us * 10UL + 29UL) / 58UL);
 
     return US_OK;
 }
