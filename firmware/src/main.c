@@ -1,9 +1,5 @@
 #include "common.h"
 
-
-#include <avr/io.h>
-#include <util/delay.h>
-
 #define UART1_BAUD 115200UL
 #define UART1_UBRR ((F_CPU / (16UL * UART1_BAUD)) - 1)
 
