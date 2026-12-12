@@ -4,5 +4,6 @@
 #include "ui/lcd.h"
 #include "drivers/sensors/pir.h"
 #include "drivers/sensors/ultrasonic.h"
+#include "communication/pc_monitor.h"
 
 #endif /* DRIVERS_H */
