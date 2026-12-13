@@ -47,11 +47,14 @@ int main(void)
     OccupancyState occupancy_state;
 
     SystemMode system_mode = SYSTEM_MODE_MONITORING;
+    
+    uint16_t temperature_tenths_c = 0;
 
     LCD_Init();
 
     US_Init();
     PIR_Init();
+    TEMP_Init();
 
     Occupancy_Init();
 
@@ -64,13 +67,12 @@ int main(void)
     {
         /* 센서 측정 */
         us_status = US_ReadDistance(&distance_tenths);
-
         pir_state = PIR_Read();
-
+        /* 온도 측정 */
+        temperature_tenths_c = TEMP_ReadTenthsC();
 
         /* 초음파 센서 자체 감지 필터 */
-        us_filter_status =
-            Occupancy_Update(us_status, distance_tenths);
+        us_filter_status = Occupancy_Update(us_status, distance_tenths);
 
 
         /* 초음파 + PIR 센서 융합 */
@@ -160,7 +162,8 @@ int main(void)
         occupancy_state,
         us_status,
         distance_tenths,
-        pir_state
+        pir_state,
+        temperature_tenths_c
         );
 
 

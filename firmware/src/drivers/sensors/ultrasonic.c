@@ -1,4 +1,3 @@
-
 #include "ultrasonic.h"
 
 #define US_TIMEOUT_TICKS \

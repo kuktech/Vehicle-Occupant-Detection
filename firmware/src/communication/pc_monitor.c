@@ -94,8 +94,10 @@ static void PCMON_DrawScreen(void)
     PCMON_WriteAt(8, 1, "ULTRASONIC :", 15);
     PCMON_WriteAt(9, 1, "PIR        :", 15);
 
-    PCMON_WriteAt(11, 1, "------------------------------", 30);
-    PCMON_WriteAt(12, 1, "FUTURE MODULES : RESERVED", 30);
+    PCMON_WriteAt(11, 1, "[ TEMPERATURE INFORMATION ]", 30);
+    PCMON_WriteAt(12, 1, "TEMP :", 15);
+    PCMON_WriteAt(14, 1, "------------------------------", 30);
+    PCMON_WriteAt(15, 1, "FUTURE MODULES : RESERVED", 30);
 }
 
 /* USART1 초기화 */
@@ -129,7 +131,8 @@ void PCMON_Update(SystemMode system_mode,
                   OccupancyState occupancy_state,
                   US_Status us_status,
                   uint16_t distance_tenths_cm,
-                  uint8_t pir_state)
+                  uint8_t pir_state,
+                  uint16_t temperature_tenths_c)
 {
     /* 시스템 모드 */
     switch (system_mode)
@@ -208,5 +211,18 @@ void PCMON_Update(SystemMode system_mode,
     {
         PCMON_WriteAt(9, 15, "NOT DETECTED", 18);
     }
+
+    /* 온도센서 */
+    PCMON_SetCursor(12, 15);
+
+    PCMON_SendNumber(temperature_tenths_c / 10);
+
+    PCMON_SendChar('.');
+
+    PCMON_SendChar(
+        '0' + (temperature_tenths_c % 10)
+    );
+
+    PCMON_SendString(" C");
 }
 
