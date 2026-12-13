@@ -1,8 +1,6 @@
 
 #include "common.h"
 #include "drivers.h"
-#include "logic/occupancy.h"
-
 
 static void LCD_PrintText(const char *str)
 {
@@ -50,14 +48,21 @@ int main(void)
     uint16_t temperature_tenths_c = 0;
     TemperatureState temperature_status = TEMP_NORMAL;
 
+    CollisionState collision_status = COLLISION_NORMAL;
+
     LCD_Init();
 
     US_Init();
     PIR_Init();
     TEMP_Init();
+    COLLISION_Init();
     
     Occupancy_Init();
     TEMP_STATUS_Init();
+    COLLISION_STATUS_Init();
+
+    /* 전역 인터럽트 활성화 */
+    sei();
 
     PCMON_Init();
 
@@ -75,6 +80,8 @@ int main(void)
         us_filter_status = Occupancy_Update(us_status, distance_tenths);
         /* 온도 상태 판정 */
         temperature_status = TEMP_STATUS_Update(temperature_tenths_c);
+        /* 충돌 상태 판정 */
+        collision_status = COLLISION_STATUS_Update();
 
         /* 초음파 + PIR 센서 융합 */
         occupancy_state =
@@ -158,15 +165,16 @@ int main(void)
 
 
         /* PC 모니터 */
-        PCMON_Update(
+       PCMON_Update(
         system_mode,
         occupancy_state,
         us_status,
         distance_tenths,
         pir_state,
         temperature_tenths_c,
-        temperature_status
-        );
+        temperature_status,
+        collision_status
+    );
         _delay_ms(US_SAMPLE_INTERVAL_MS);
     }
 }

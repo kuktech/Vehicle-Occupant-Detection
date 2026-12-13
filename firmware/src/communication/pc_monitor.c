@@ -97,8 +97,13 @@ static void PCMON_DrawScreen(void)
     PCMON_WriteAt(11, 1, "[ TEMPERATURE INFORMATION ]", 30);
     PCMON_WriteAt(12, 1, "TEMP STATUS :", 15);
     PCMON_WriteAt(13, 1, "TEMP :", 15);
-    PCMON_WriteAt(14, 1, "------------------------------", 30);
-    PCMON_WriteAt(15, 1, "FUTURE MODULES : RESERVED", 30);
+  
+    PCMON_WriteAt(15, 1, "[ COLLISION INFORMATION ]", 30);
+    PCMON_WriteAt(16, 1, "COLLISION STATUS :", 20);
+    PCMON_WriteAt(17, 1, "COLLISION SENSOR :", 20);
+
+    PCMON_WriteAt(19, 1, "------------------------------", 30);
+    PCMON_WriteAt(20, 1, "FUTURE MODULES : RESERVED", 30);
 }
 
 /* USART1 초기화 */
@@ -134,7 +139,8 @@ void PCMON_Update(SystemMode system_mode,
                   uint16_t distance_tenths_cm,
                   uint8_t pir_state,
                   uint16_t temperature_tenths_c,
-                  TemperatureState temperature_status)
+                  TemperatureState temperature_status,
+                  CollisionState collision_status)
 {
     /* 시스템 모드 */
     switch (system_mode)
@@ -243,6 +249,39 @@ void PCMON_Update(SystemMode system_mode,
     default:
         PCMON_WriteAt(12, 15, "UNKNOWN", 18);
         break;
+    }
+
+    /* 충돌센서 원시 감지 상태 */
+    if (collision_status == COLLISION_DETECTED)
+    {
+        PCMON_WriteAt(17, 20, "DETECTED", 18);
+    }
+    else
+    {
+        PCMON_WriteAt(17, 20, "NOT DETECTED", 18);
+    }
+
+
+    /* 충돌 최종 상태 */
+    switch (collision_status)
+    {
+        case COLLISION_NORMAL:
+
+            PCMON_WriteAt(16, 20, "NORMAL", 18);
+
+            break;
+
+        case COLLISION_DETECTED:
+
+            PCMON_WriteAt(16, 20, "COLLISION DETECTED", 18);
+
+            break;
+
+        default:
+
+            PCMON_WriteAt(16, 20, "UNKNOWN", 18);
+
+            break;
     }
 }
 

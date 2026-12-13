@@ -12,6 +12,7 @@ void PCMON_Update(SystemMode system_mode,
                   uint16_t distance_tenths_cm,
                   uint8_t pir_state,
                   uint16_t temperature_tenths_c,
-                  TemperatureState temperature_status);
+                  TemperatureState temperature_status,
+                  CollisionState collision_status);
 
 #endif

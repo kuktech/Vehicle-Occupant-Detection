@@ -57,13 +57,24 @@ typedef enum
 #define PIR_PIN         PE6
 
 /* Temperature Detection */
-
 #define TEMP_WARNING_THRESHOLD_TENTHS_C    300U
 #define TEMP_DANGER_THRESHOLD_TENTHS_C     330U
 
 #define TEMP_STATUS_CONFIRM_TIME_MS        5000U
 
 #define TEMP_STATUS_SAMPLE_INTERVAL_MS     US_SAMPLE_INTERVAL_MS
+
+/* Collision Sensor */
+
+#define COLLISION_DDR       DDRE
+#define COLLISION_PORT      PORTE
+#define COLLISION_PIN       PE7
+
+/* 센서 감지 출력 극성 */
+#define COLLISION_ACTIVE_LOW       0
+#define COLLISION_ACTIVE_HIGH      1
+
+#define COLLISION_ACTIVE_LEVEL     COLLISION_ACTIVE_LOW
 
 /* LCD */
 #define LCD_WDATA PORTA     // LCD 데이터 포트 정의
