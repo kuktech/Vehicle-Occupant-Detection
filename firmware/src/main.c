@@ -359,16 +359,13 @@ int main(void)
          * 10. PC 모니터
          */
 
-        PCMON_Update(
-            system_mode,
-            occupancy_state,
+        PCMON_Update(occupancy_state,
             us_status,
             distance_tenths,
             pir_state,
             temperature_tenths_c,
             temperature_status,
-            collision_status,
-            door_closed
+            collision_status
         );
 
 

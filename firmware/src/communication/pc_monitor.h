@@ -6,15 +6,13 @@
 
 void PCMON_Init(void);
 
-void PCMON_Update(SystemMode system_mode,
-                  OccupancyState occupancy_state,
+void PCMON_Update(OccupancyState occupancy_state,
                   US_Status us_status,
                   uint16_t distance_tenths_cm,
                   uint8_t pir_state,
                   uint16_t temperature_tenths_c,
                   TemperatureState temperature_status,
-                  CollisionState collision_status,
-                  uint8_t door_closed);
+                  CollisionState collision_status);
 
 void PCMON_UpdateSystemStatus(
     SystemMode system_mode,

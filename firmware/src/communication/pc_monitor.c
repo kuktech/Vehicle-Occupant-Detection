@@ -86,27 +86,27 @@ static void PCMON_DrawScreen(void)
     PCMON_WriteAt(1, 1, "VEHICLE OCCUPANT MONITOR", 30);
     PCMON_WriteAt(2, 1, "------------------------------", 30);
 
-    PCMON_WriteAt(4, 1, "SYSTEM STATUS :", 20);
-    PCMON_WriteAt(4, 17, "MONITOR MODE", 20);
+    PCMON_WriteAt(4, 1, "[ SYSTEM STATUS :", 20); 
+    PCMON_WriteAt(5, 1, "IGNITION STATUS :", 20);
+    PCMON_WriteAt(6, 1, "DOOR STATUS :", 20);
+   
 
-    PCMON_WriteAt(6, 1, "[ SENSOR INFORMATION ]", 30);
-    PCMON_WriteAt(7, 1, "Seat STATUS :", 15);
-    PCMON_WriteAt(8, 1, "ULTRASONIC :", 15);
-    PCMON_WriteAt(9, 1, "PIR        :", 15);
+    PCMON_WriteAt(8, 1, "[ SENSOR INFORMATION ]", 30);
+    PCMON_WriteAt(9, 1, "Seat STATUS :", 15);
+    PCMON_WriteAt(10, 1, "ULTRASONIC :", 15);
+    PCMON_WriteAt(11, 1, "PIR        :", 15);
 
-    PCMON_WriteAt(11, 1, "[ TEMPERATURE INFORMATION ]", 30);
-    PCMON_WriteAt(12, 1, "TEMP STATUS :", 15);
-    PCMON_WriteAt(13, 1, "TEMP :", 15);
+    PCMON_WriteAt(13, 1, "[ TEMPERATURE INFORMATION ]", 30);
+    PCMON_WriteAt(14, 1, "TEMP STATUS :", 15);
+    PCMON_WriteAt(15, 1, "TEMP :", 15);
   
-    PCMON_WriteAt(15, 1, "[ COLLISION INFORMATION ]", 30);
-    PCMON_WriteAt(16, 1, "COLLISION STATUS :", 20);
-    PCMON_WriteAt(17, 1, "COLLISION SENSOR :", 20);
+    PCMON_WriteAt(17, 1, "[ COLLISION INFORMATION ]", 30);
+    PCMON_WriteAt(18, 1, "COLLISION STATUS :", 20);
+    PCMON_WriteAt(19, 1, "COLLISION SENSOR :", 20);
 
-    PCMON_WriteAt(19, 1, "DOOR STATUS :", 20);
-    PCMON_WriteAt(20, 1, "IGNITION STATUS :", 20);
 
-    PCMON_WriteAt(22, 1, "------------------------------", 30);
-    PCMON_WriteAt(23, 1, "FUTURE MODULES : RESERVED", 30);
+    PCMON_WriteAt(21, 1, "------------------------------", 30);
+    PCMON_WriteAt(22, 1, "FUTURE MODULES : RESERVED", 30);
 }
 
 /* USART1 초기화 */
@@ -136,54 +136,36 @@ void PCMON_Init(void)
 
 
 /* 센서 데이터 갱신 */
-void PCMON_Update(SystemMode system_mode,
-                  OccupancyState occupancy_state,
+void PCMON_Update(OccupancyState occupancy_state,
                   US_Status us_status,
                   uint16_t distance_tenths_cm,
                   uint8_t pir_state,
                   uint16_t temperature_tenths_c,
                   TemperatureState temperature_status,
-                  CollisionState collision_status,
-                  uint8_t door_closed
+                  CollisionState collision_status
                 )
 {
-    /* 시스템 모드 */
-    switch (system_mode)
-    {
-        case SYSTEM_MODE_DRIVING:
-            PCMON_WriteAt(4, 17, "DRIVING MODE", 20);
-            break;
-
-        case SYSTEM_MODE_MONITORING:
-            PCMON_WriteAt(4, 17, "MONITOR MODE", 20);
-            break;
-
-        default:
-            PCMON_WriteAt(4, 17, "UNKNOWN MODE", 20);
-            break;
-    }
-
     /* 센서 융합 최종 판정 */
     switch (occupancy_state)
     {
         case OCCUPANCY_OBJECT:
-            PCMON_WriteAt(7, 17, "OBJECT", 18);
+            PCMON_WriteAt(9, 17, "OBJECT", 18);
             break;
 
         case OCCUPANCY_OCCUPANT:
-            PCMON_WriteAt(7, 17, "OCCUPANT", 18);
+            PCMON_WriteAt(9, 17, "OCCUPANT", 18);
             break;
 
         case OCCUPANCY_NORMAL:
-            PCMON_WriteAt(7, 17, "NORMAL", 18);
+            PCMON_WriteAt(9, 17, "NORMAL", 18);
             break;
 
         case OCCUPANCY_CHECK:
-            PCMON_WriteAt(7, 17, "CHECK", 18);
+            PCMON_WriteAt(9, 17, "CHECK", 18);
             break;
 
         default:
-            PCMON_WriteAt(7, 17, "UNKNOWN", 18);
+            PCMON_WriteAt(9, 17, "UNKNOWN", 18);
             break;
     }
 
@@ -191,8 +173,7 @@ void PCMON_Update(SystemMode system_mode,
     switch (us_status)
     {
         case US_OK:
-            PCMON_SetCursor(8, 15);
-            PCMON_SendString("OK  ");
+            PCMON_SetCursor(10, 15);
 
             PCMON_SendNumber(distance_tenths_cm / 10);
             PCMON_SendChar('.');
@@ -203,30 +184,30 @@ void PCMON_Update(SystemMode system_mode,
             break;
 
         case US_NO_ECHO:
-            PCMON_WriteAt(8, 15, "NO ECHO", 18);
+            PCMON_WriteAt(10, 15, "NO ECHO", 18);
             break;
 
         case US_ECHO_STUCK:
-            PCMON_WriteAt(8, 15, "ECHO STUCK", 18);
+            PCMON_WriteAt(10, 15, "ECHO STUCK", 18);
             break;
 
         default:
-            PCMON_WriteAt(8, 15, "UNKNOWN", 18);
+            PCMON_WriteAt(10, 15, "UNKNOWN", 18);
             break;
     }
 
     /* PIR 센서 */
     if (pir_state)
     {
-        PCMON_WriteAt(9, 15, "DETECTED", 18);
+        PCMON_WriteAt(11, 15, "DETECTED", 18);
     }
     else
     {
-        PCMON_WriteAt(9, 15, "NOT DETECTED", 18);
+        PCMON_WriteAt(11, 15, "NOT DETECTED", 18);
     }
 
     /* 온도센서 */
-    PCMON_SetCursor(13, 15);
+    PCMON_SetCursor(15, 15);
 
     PCMON_SendNumber(temperature_tenths_c / 10);
 
@@ -240,30 +221,30 @@ void PCMON_Update(SystemMode system_mode,
     switch (temperature_status)
     {
     case TEMP_NORMAL:
-        PCMON_WriteAt(12, 15, "NORMAL", 18);
+        PCMON_WriteAt(14, 15, "NORMAL", 18);
         break;
 
     case TEMP_WARNING:
-        PCMON_WriteAt(12, 15, "FIRE WARNING", 18);
+        PCMON_WriteAt(14, 15, "FIRE WARNING", 18);
         break;
 
     case TEMP_DANGER:
-        PCMON_WriteAt(12, 15, "FIRE DANGER", 18);
+        PCMON_WriteAt(14, 15, "FIRE DANGER", 18);
         break;
 
     default:
-        PCMON_WriteAt(12, 15, "UNKNOWN", 18);
+        PCMON_WriteAt(14, 15, "UNKNOWN", 18);
         break;
     }
 
     /* 충돌센서 원시 감지 상태 */
     if (collision_status == COLLISION_DETECTED)
     {
-        PCMON_WriteAt(17, 20, "DETECTED", 18);
+        PCMON_WriteAt(19, 20, "DETECTED", 18);
     }
     else
     {
-        PCMON_WriteAt(17, 20, "NOT DETECTED", 18);
+        PCMON_WriteAt(19, 20, "NOT DETECTED", 18);
     }
 
 
@@ -272,19 +253,19 @@ void PCMON_Update(SystemMode system_mode,
     {
         case COLLISION_NORMAL:
 
-            PCMON_WriteAt(16, 20, "NORMAL", 18);
+            PCMON_WriteAt(18, 20, "NORMAL", 18);
 
             break;
 
         case COLLISION_DETECTED:
 
-            PCMON_WriteAt(16, 20, "COLLISION DETECTED", 18);
+            PCMON_WriteAt(18, 20, "COLLISION DETECTED", 18);
 
             break;
 
         default:
 
-            PCMON_WriteAt(16, 20, "UNKNOWN", 18);
+            PCMON_WriteAt(18, 20, "UNKNOWN", 18);
 
             break;
     }
@@ -301,19 +282,19 @@ void PCMON_UpdateSystemStatus(
     switch (system_mode)
     {
         case SYSTEM_MODE_DRIVING:
-            PCMON_WriteAt(4, 17, "DRIVING MODE", 20);
+            PCMON_WriteAt(4, 19, "DRIVING MODE ]", 20);
             break;
 
         case SYSTEM_MODE_STANDBY:
-            PCMON_WriteAt(4, 17, "STANDBY MODE", 20);
+            PCMON_WriteAt(4, 19, "STANDBY MODE ]", 20);
             break;
 
         case SYSTEM_MODE_MONITORING:
-            PCMON_WriteAt(4, 17, "MONITOR MODE", 20);
+            PCMON_WriteAt(4, 19, "MONITOR MODE ]", 20);
             break;
 
         default:
-            PCMON_WriteAt(4, 17, "UNKNOWN MODE", 20);
+            PCMON_WriteAt(4, 19, "UNKNOWN MODE ]", 20);
             break;
     }
 
@@ -321,25 +302,25 @@ void PCMON_UpdateSystemStatus(
     switch (ignition_state)
     {
         case IGNITION_ON:
-            PCMON_WriteAt(20, 20, "ON", 18);
+            PCMON_WriteAt(5, 20, "ON", 18);
             break;
 
         case IGNITION_OFF:
-            PCMON_WriteAt(20, 20, "OFF", 18);
+            PCMON_WriteAt(5, 20, "OFF", 18);
             break;
 
         default:
-            PCMON_WriteAt(20, 20, "UNKNOWN", 18);
+            PCMON_WriteAt(5, 20, "UNKNOWN", 18);
             break;
     }
 
     /* 차량 문 상태 */
     if (door_closed)
     {
-        PCMON_WriteAt(19, 20, "CLOSED", 18);
+        PCMON_WriteAt(6, 20, "CLOSED", 18);
     }
     else
     {
-        PCMON_WriteAt(19, 20, "OPEN", 18);
+        PCMON_WriteAt(6, 20, "OPEN", 18);
     }
 }
