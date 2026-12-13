@@ -12,6 +12,7 @@
 #include "drivers/buzzer/buzzer.h"
 
 #include "drivers/switches/door_switch.h"
+#include "drivers/switches/ignition_switch.h"
 
 #include "logic/occupancy.h"
 #include "logic/temperature_status.h"

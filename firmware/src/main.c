@@ -52,6 +52,9 @@ int main(void)
 
     uint8_t door_closed;
 
+    uint16_t ignition_adc;
+    uint16_t ignition_voltage_mV;
+
     LCD_Init();
 
     US_Init();
@@ -65,6 +68,7 @@ int main(void)
     TEMP_STATUS_Init();
     COLLISION_STATUS_Init();
     DOOR_Init();
+    IGNITION_Init();
     LED_STATUS_Init();
     BUZZER_STATUS_Init();
 
@@ -83,6 +87,12 @@ int main(void)
         /* 온도 측정 */
         temperature_tenths_c = TEMP_ReadTenthsC();
 
+       /* 시동 스위치 ADC 측정 */
+        ignition_adc = IGNITION_ReadADC();
+
+        ignition_voltage_mV =
+            ((uint32_t)ignition_adc * IGNITION_ADC_REFERENCE_MV + 511UL)
+            / 1023UL;
         /* 초음파 센서 자체 감지 필터 */
         us_filter_status = Occupancy_Update(us_status, distance_tenths);
         /* 온도 상태 판정 */
@@ -185,16 +195,18 @@ int main(void)
 
         /* PC 모니터 */
       PCMON_Update(
-        system_mode,
-        occupancy_state,
-        us_status,
-        distance_tenths,
-        pir_state,
-        temperature_tenths_c,
-        temperature_status,
-        collision_status,
-        door_closed
-    );
+    system_mode,
+    occupancy_state,
+    us_status,
+    distance_tenths,
+    pir_state,
+    temperature_tenths_c,
+    temperature_status,
+    collision_status,
+    door_closed,
+    ignition_adc,
+    ignition_voltage_mV
+);
         _delay_ms(US_SAMPLE_INTERVAL_MS);
     }
 }

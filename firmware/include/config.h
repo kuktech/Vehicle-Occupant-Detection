@@ -105,6 +105,12 @@ typedef enum
 
 #define DOOR_CLOSED_ACTIVE_LEVEL DOOR_CLOSED_ACTIVE_LOW
 
+/* Ignition Switch ELB060672 */
+#define IGNITION_ADC_CHANNEL     2U
+#define IGNITION_ADC_PIN         PF2
+
+#define IGNITION_ADC_REFERENCE_MV 5000UL
+
 /* LCD */
 #define LCD_WDATA PORTA     // LCD 데이터 포트 정의
 #define LCD_WINST PORTA

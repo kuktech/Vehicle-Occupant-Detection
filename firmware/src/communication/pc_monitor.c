@@ -103,9 +103,10 @@ static void PCMON_DrawScreen(void)
     PCMON_WriteAt(17, 1, "COLLISION SENSOR :", 20);
 
     PCMON_WriteAt(19, 1, "DOOR STATUS :", 20);
+    PCMON_WriteAt(20, 1, "IGNITION ADC2 :", 20);
 
-    PCMON_WriteAt(21, 1, "------------------------------", 30);
-    PCMON_WriteAt(22, 1, "FUTURE MODULES : RESERVED", 30);
+    PCMON_WriteAt(22, 1, "------------------------------", 30);
+    PCMON_WriteAt(23, 1, "FUTURE MODULES : RESERVED", 30);
 }
 
 /* USART1 초기화 */
@@ -143,7 +144,9 @@ void PCMON_Update(SystemMode system_mode,
                   uint16_t temperature_tenths_c,
                   TemperatureState temperature_status,
                   CollisionState collision_status,
-                  uint8_t door_closed)
+                  uint8_t door_closed,
+                  uint16_t ignition_adc,
+                  uint16_t ignition_voltage_mV)
 {
     /* 시스템 모드 */
     switch (system_mode)
@@ -296,5 +299,21 @@ void PCMON_Update(SystemMode system_mode,
     {
         PCMON_WriteAt(19, 20, "OPEN", 18);
     }
+    /* 시동 스위치 ADC 측정값 */
+    PCMON_SetCursor(20, 17);
+
+    PCMON_SendString("ADC:");
+
+    PCMON_SendNumber(ignition_adc);
+
+    PCMON_SendString("  ");
+
+    PCMON_SendNumber(ignition_voltage_mV / 1000);
+
+    PCMON_SendChar('.');
+
+    PCMON_SendNumber((ignition_voltage_mV % 1000) / 100);
+
+    PCMON_SendString(" V   ");
 }
 
