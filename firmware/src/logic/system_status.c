@@ -15,36 +15,20 @@ void SYSTEM_STATUS_Init(void)
 }
 
 
-/* 시동 상태 판정 */
-static void SYSTEM_STATUS_UpdateIgnition(uint16_t adc_value)
-{
-    /* 시동 ON */
-    if (adc_value >= IGNITION_ADC_ON_THRESHOLD)
-    {
-        ignition_state = IGNITION_ON;
-    }
-
-    /* 시동 OFF */
-    else if (adc_value <= IGNITION_ADC_OFF_THRESHOLD)
-    {
-        ignition_state = IGNITION_OFF;
-    }
-
-    /*
-     * 21~999 구간:
-     * 노이즈 또는 순간적인 변동으로 간주
-     * 기존 시동 상태 유지
-     */
-}
-
-
-/* 시스템 모드 판정 */
+/* 시동 상태와 차량 문 상태 판정 */
 SystemMode SYSTEM_STATUS_Update(
-    uint16_t ignition_adc,
+    IgnitionState ignition,
     uint8_t door_closed
 )
 {
-    SYSTEM_STATUS_UpdateIgnition(ignition_adc);
+    /*
+     * 시동 상태 갱신
+     * UNKNOWN은 기존 상태를 유지
+     */
+    if (ignition != IGNITION_UNKNOWN)
+    {
+        ignition_state = ignition;
+    }
 
     /* 시동 ON: 운전모드 */
     if (ignition_state == IGNITION_ON)
@@ -66,7 +50,6 @@ SystemMode SYSTEM_STATUS_Update(
         system_mode = SYSTEM_MODE_STANDBY;
     }
 
-    /* 시동 상태 미확정 */
     else
     {
         system_mode = SYSTEM_MODE_UNKNOWN;

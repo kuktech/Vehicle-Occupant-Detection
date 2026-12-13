@@ -288,8 +288,52 @@ void PCMON_Update(SystemMode system_mode,
 
             break;
     }
+}
 
-    /* 차량 문 스위치 */
+/* 시스템 모드 및 시동 상태 갱신 */
+void PCMON_UpdateSystemStatus(
+    SystemMode system_mode,
+    IgnitionState ignition_state,
+    uint8_t door_closed
+)
+{
+    /* 시스템 모드 */
+    switch (system_mode)
+    {
+        case SYSTEM_MODE_DRIVING:
+            PCMON_WriteAt(4, 17, "DRIVING MODE", 20);
+            break;
+
+        case SYSTEM_MODE_STANDBY:
+            PCMON_WriteAt(4, 17, "STANDBY MODE", 20);
+            break;
+
+        case SYSTEM_MODE_MONITORING:
+            PCMON_WriteAt(4, 17, "MONITOR MODE", 20);
+            break;
+
+        default:
+            PCMON_WriteAt(4, 17, "UNKNOWN MODE", 20);
+            break;
+    }
+
+    /* 시동 상태 */
+    switch (ignition_state)
+    {
+        case IGNITION_ON:
+            PCMON_WriteAt(20, 20, "ON", 18);
+            break;
+
+        case IGNITION_OFF:
+            PCMON_WriteAt(20, 20, "OFF", 18);
+            break;
+
+        default:
+            PCMON_WriteAt(20, 20, "UNKNOWN", 18);
+            break;
+    }
+
+    /* 차량 문 상태 */
     if (door_closed)
     {
         PCMON_WriteAt(19, 20, "CLOSED", 18);
@@ -298,6 +342,4 @@ void PCMON_Update(SystemMode system_mode,
     {
         PCMON_WriteAt(19, 20, "OPEN", 18);
     }
-    
 }
-

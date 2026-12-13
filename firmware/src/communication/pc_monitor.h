@@ -16,4 +16,9 @@ void PCMON_Update(SystemMode system_mode,
                   CollisionState collision_status,
                   uint8_t door_closed);
 
+void PCMON_UpdateSystemStatus(
+    SystemMode system_mode,
+    IgnitionState ignition_state,
+    uint8_t door_closed
+                    );
 #endif

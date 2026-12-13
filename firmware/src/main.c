@@ -106,7 +106,6 @@ int main(void)
 {
     uint16_t distance_tenths = 0;
     uint16_t temperature_tenths_c = 0;
-    uint16_t ignition_adc = 0;
 
     uint8_t pir_state = 0;
     uint8_t door_closed = 0;
@@ -121,6 +120,7 @@ int main(void)
     SystemMode system_mode = SYSTEM_MODE_UNKNOWN;
     SystemMode previous_mode = SYSTEM_MODE_UNKNOWN;
 
+    IgnitionState ignition_state = IGNITION_UNKNOWN;
 
     /* 하드웨어 초기화 */
     LCD_Init();
@@ -161,14 +161,22 @@ int main(void)
          * 1. 시스템 모드 판별
          */
 
-        ignition_adc = IGNITION_ReadADC();
+        ignition_state = IGNITION_ReadState();
         door_closed = DOOR_ReadClosed();
 
         system_mode =
             SYSTEM_STATUS_Update(
-                ignition_adc,
+                ignition_state,
                 door_closed
             );
+
+
+        /* PC 모니터에 시스템 상태 갱신 */
+        PCMON_UpdateSystemStatus(
+            system_mode,
+            SYSTEM_STATUS_GetIgnition(),
+            door_closed
+        );
 
 
         /*

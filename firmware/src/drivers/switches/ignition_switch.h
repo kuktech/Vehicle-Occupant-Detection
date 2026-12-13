@@ -3,13 +3,10 @@
 
 #include "common.h"
 
-/* 시동 스위치 ADC 입력 초기화 */
+/* 시동 스위치 초기화 */
 void IGNITION_Init(void);
 
-/* ADC2 원시값 반환 */
-uint16_t IGNITION_ReadADC(void);
-
-/* ADC 원시값을 mV로 환산 */
-uint16_t IGNITION_ReadVoltage_mV(void);
+/* 시동 상태 반환 */
+IgnitionState IGNITION_ReadState(void);
 
 #endif
