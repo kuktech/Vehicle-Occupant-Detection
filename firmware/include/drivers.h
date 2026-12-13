@@ -19,4 +19,5 @@
 #include "logic/collision_status.h"
 #include "logic/led_status.h"
 #include "logic/buzzer_status.h"
+#include "logic/system_status.h"
 #endif /* DRIVERS_H */

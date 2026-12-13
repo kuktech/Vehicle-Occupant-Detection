@@ -38,8 +38,8 @@ void COLLISION_Init(void)
     /* 인터럽트 이벤트 초기화 */
     collision_event = 0;
 
-    /* INT7 활성화 */
-    EIMSK |= (1 << INT7);
+    /* 초기에는 INT7 비활성화 */
+    EIMSK &= ~(1 << INT7);
 }
 
 
@@ -56,4 +56,30 @@ uint8_t COLLISION_GetEvent(void)
     }
 
     return event;
+}
+
+/* 충돌센서 인터럽트 활성화 */
+void COLLISION_Enable(void)
+{
+    EIFR = (1 << INTF7);
+    EIMSK |= (1 << INT7);
+}
+
+
+/* 충돌센서 인터럽트 비활성화 */
+void COLLISION_Disable(void)
+{
+    EIMSK &= ~(1 << INT7);
+}
+
+
+/* 충돌 이벤트 초기화 */
+void COLLISION_ClearEvent(void)
+{
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE)
+    {
+        collision_event = 0;
+    }
+
+    EIFR = (1 << INTF7);
 }

@@ -1,7 +1,8 @@
-
 #include "common.h"
 #include "drivers.h"
 
+
+/* LCD 문자열 출력 */
 static void LCD_PrintText(const char *str)
 {
     while (*str)
@@ -11,6 +12,7 @@ static void LCD_PrintText(const char *str)
 }
 
 
+/* LCD 숫자 출력 */
 static void LCD_PrintNumber(uint16_t value)
 {
     char digits[5];
@@ -30,73 +32,232 @@ static void LCD_PrintNumber(uint16_t value)
 }
 
 
+/* LCD 시스템 모드 출력 */
+static void LCD_DisplayMode(SystemMode mode)
+{
+    LCD_Clear();
+    LCD_Pos(0, 0);
+
+    switch (mode)
+    {
+        case SYSTEM_MODE_DRIVING:
+            LCD_PrintText("DRIVING MODE");
+            break;
+
+        case SYSTEM_MODE_STANDBY:
+            LCD_PrintText("STANDBY MODE");
+            break;
+
+        case SYSTEM_MODE_MONITORING:
+            LCD_PrintText("MONITORING");
+            break;
+
+        default:
+            LCD_PrintText("MODE UNKNOWN");
+            break;
+    }
+}
+
+
+/* 감시모드 진입 초기화 */
+static void MONITORING_Start(void)
+{
+    /* 점유 상태 초기화 */
+    Occupancy_Init();
+
+    /* 온도 상태 초기화 */
+    TEMP_STATUS_Init();
+
+    /* 충돌 상태 초기화 */
+    COLLISION_STATUS_Init();
+
+    /* LED 상태 초기화: 초록색 */
+    LED_STATUS_Init();
+
+    /* 부저 상태 초기화 */
+    BUZZER_STATUS_Init();
+
+    /* 충돌 이벤트 초기화 */
+    COLLISION_ClearEvent();
+
+    /* 충돌센서 인터럽트 활성화 */
+    COLLISION_Enable();
+}
+
+
+/* 감시모드 종료 */
+static void MONITORING_Stop(void)
+{
+    /* 충돌센서 인터럽트 비활성화 */
+    COLLISION_Disable();
+
+    /* RGB LED OFF */
+    RGB_LED_SetColor(RGB_OFF);
+
+    /* 부저 정지 */
+    BUZZER_Stop();
+
+    /* 충돌 이벤트 제거 */
+    COLLISION_ClearEvent();
+}
+
+
 int main(void)
 {
     uint16_t distance_tenths = 0;
-
-    uint8_t pir_state;
-
-    US_Status us_status;
-
-    /* 초음파 센서 내부 필터 상태 */
-    OccupancyFilterStatus us_filter_status;
-
-    /* 최종 센서 융합 상태 */
-    OccupancyState occupancy_state;
-    SystemMode system_mode = SYSTEM_MODE_MONITORING;
-    
     uint16_t temperature_tenths_c = 0;
-    TemperatureState temperature_status = TEMP_NORMAL;
+    uint16_t ignition_adc = 0;
 
+    uint8_t pir_state = 0;
+    uint8_t door_closed = 0;
+
+    US_Status us_status = US_NO_ECHO;
+    OccupancyFilterStatus us_filter_status = OCC_FILTER_CLEAR;
+
+    OccupancyState occupancy_state = OCCUPANCY_NORMAL;
+    TemperatureState temperature_status = TEMP_NORMAL;
     CollisionState collision_status = COLLISION_NORMAL;
 
-    uint8_t door_closed;
+    SystemMode system_mode = SYSTEM_MODE_UNKNOWN;
+    SystemMode previous_mode = SYSTEM_MODE_UNKNOWN;
 
 
-
+    /* 하드웨어 초기화 */
     LCD_Init();
 
     US_Init();
     PIR_Init();
     TEMP_Init();
     COLLISION_Init();
+
     RGB_LED_Init();
     BUZZER_Init();
+
+    DOOR_Init();
+    IGNITION_Init();
+
+    /* 시스템 로직 초기화 */
+    SYSTEM_STATUS_Init();
 
     Occupancy_Init();
     TEMP_STATUS_Init();
     COLLISION_STATUS_Init();
-    DOOR_Init();
-    IGNITION_Init();
+
     LED_STATUS_Init();
     BUZZER_STATUS_Init();
 
     /* 전역 인터럽트 활성화 */
     sei();
 
+    /* PC 모니터 초기화 */
     PCMON_Init();
 
     LCD_Clear();
 
+
     while (1)
     {
-        /* 센서 측정 */
-        us_status = US_ReadDistance(&distance_tenths);
-        pir_state = PIR_Read();
-        /* 온도 측정 */
-        temperature_tenths_c = TEMP_ReadTenthsC();
+        /*
+         * 1. 시스템 모드 판별
+         */
 
-    
-        /* 초음파 센서 자체 감지 필터 */
-        us_filter_status = Occupancy_Update(us_status, distance_tenths);
-        /* 온도 상태 판정 */
-        temperature_status = TEMP_STATUS_Update(temperature_tenths_c);
-        /* 충돌 상태 판정 */
-        collision_status = COLLISION_STATUS_Update();
-
+        ignition_adc = IGNITION_ReadADC();
         door_closed = DOOR_ReadClosed();
 
-        /* 초음파 + PIR 센서 융합 */
+        system_mode =
+            SYSTEM_STATUS_Update(
+                ignition_adc,
+                door_closed
+            );
+
+
+        /*
+         * 2. 시스템 모드 변경 확인
+         */
+
+        if (system_mode != previous_mode)
+        {
+            /* 기존 감시모드 종료 */
+            if (previous_mode == SYSTEM_MODE_MONITORING)
+            {
+                MONITORING_Stop();
+            }
+
+            /* 새로운 감시모드 진입 */
+            if (system_mode == SYSTEM_MODE_MONITORING)
+            {
+                MONITORING_Start();
+            }
+
+            /* 모드 표시 */
+            LCD_DisplayMode(system_mode);
+
+            previous_mode = system_mode;
+        }
+
+
+        /*
+         * 3. 감시모드가 아닌 경우
+         */
+
+        if (system_mode != SYSTEM_MODE_MONITORING)
+        {
+            /*
+             * 운전모드 / 대기모드에서는
+             * 감시 센서 및 출력 로직을 실행하지 않음
+             */
+
+            RGB_LED_SetColor(RGB_OFF);
+            BUZZER_Stop();
+
+            _delay_ms(US_SAMPLE_INTERVAL_MS);
+
+            continue;
+        }
+
+
+        /*
+         * 4. 감시모드 센서 측정
+         */
+
+        /* 초음파 */
+        us_status =
+            US_ReadDistance(&distance_tenths);
+
+        /* PIR */
+        pir_state = PIR_Read();
+
+        /* 온도 */
+        temperature_tenths_c =
+            TEMP_ReadTenthsC();
+
+
+        /*
+         * 5. 센서 상태 판정
+         */
+
+        /* 초음파 필터 */
+        us_filter_status =
+            Occupancy_Update(
+                us_status,
+                distance_tenths
+            );
+
+        /* 온도 상태 */
+        temperature_status =
+            TEMP_STATUS_Update(
+                temperature_tenths_c
+            );
+
+        /* 충돌 상태 */
+        collision_status =
+            COLLISION_STATUS_Update();
+
+
+        /*
+         * 6. 초음파 + PIR 센서 융합
+         */
+
         occupancy_state =
             Occupancy_Classify(
                 us_status,
@@ -104,7 +265,11 @@ int main(void)
                 pir_state
             );
 
-        /* RGB LED 상태 갱신 */
+
+        /*
+         * 7. RGB LED 출력
+         */
+
         RGB_LED_SetColor(
             LED_STATUS_Update(
                 occupancy_state,
@@ -112,10 +277,20 @@ int main(void)
             )
         );
 
-        /* 부저 상태 갱신 */
-        BUZZER_STATUS_Update(temperature_status);
 
-        /* 첫 번째 줄: 초음파 거리 */
+        /*
+         * 8. 부저 출력
+         */
+
+        BUZZER_STATUS_Update(
+            temperature_status
+        );
+
+
+        /*
+         * 9. LCD 출력
+         */
+
         LCD_Pos(0, 0);
 
         if (us_status == US_OK)
@@ -140,34 +315,23 @@ int main(void)
         }
 
 
-        /* 두 번째 줄: 최종 점유 상태 */
         LCD_Pos(1, 0);
 
         switch (occupancy_state)
         {
             case OCCUPANCY_NORMAL:
-
                 LCD_PrintText("OCC: NORMAL     ");
-
                 break;
-
 
             case OCCUPANCY_OBJECT:
-
                 LCD_PrintText("OCC: OBJECT     ");
-
                 break;
-
 
             case OCCUPANCY_OCCUPANT:
-
                 LCD_PrintText("OCC: OCCUPANT   ");
-
                 break;
 
-
             case OCCUPANCY_CHECK:
-
                 LCD_PrintText("OCC: CHECK ");
 
                 LCD_PrintNumber(
@@ -175,31 +339,31 @@ int main(void)
                 );
 
                 LCD_PrintText("ms");
-
                 break;
 
-
             default:
-
                 LCD_PrintText("OCC: ERROR      ");
-
                 break;
         }
 
 
-        /* PC 모니터 */
-      PCMON_Update(
-    system_mode,
-    occupancy_state,
-    us_status,
-    distance_tenths,
-    pir_state,
-    temperature_tenths_c,
-    temperature_status,
-    collision_status,
-    door_closed
+        /*
+         * 10. PC 모니터
+         */
 
-);
+        PCMON_Update(
+            system_mode,
+            occupancy_state,
+            us_status,
+            distance_tenths,
+            pir_state,
+            temperature_tenths_c,
+            temperature_status,
+            collision_status,
+            door_closed
+        );
+
+
         _delay_ms(US_SAMPLE_INTERVAL_MS);
     }
 }
