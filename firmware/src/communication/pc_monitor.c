@@ -95,7 +95,8 @@ static void PCMON_DrawScreen(void)
     PCMON_WriteAt(9, 1, "PIR        :", 15);
 
     PCMON_WriteAt(11, 1, "[ TEMPERATURE INFORMATION ]", 30);
-    PCMON_WriteAt(12, 1, "TEMP :", 15);
+    PCMON_WriteAt(12, 1, "TEMP STATUS :", 15);
+    PCMON_WriteAt(13, 1, "TEMP :", 15);
     PCMON_WriteAt(14, 1, "------------------------------", 30);
     PCMON_WriteAt(15, 1, "FUTURE MODULES : RESERVED", 30);
 }
@@ -132,7 +133,8 @@ void PCMON_Update(SystemMode system_mode,
                   US_Status us_status,
                   uint16_t distance_tenths_cm,
                   uint8_t pir_state,
-                  uint16_t temperature_tenths_c)
+                  uint16_t temperature_tenths_c,
+                  TemperatureState temperature_status)
 {
     /* 시스템 모드 */
     switch (system_mode)
@@ -213,7 +215,7 @@ void PCMON_Update(SystemMode system_mode,
     }
 
     /* 온도센서 */
-    PCMON_SetCursor(12, 15);
+    PCMON_SetCursor(13, 15);
 
     PCMON_SendNumber(temperature_tenths_c / 10);
 
@@ -222,7 +224,25 @@ void PCMON_Update(SystemMode system_mode,
     PCMON_SendChar(
         '0' + (temperature_tenths_c % 10)
     );
-
     PCMON_SendString(" C");
+
+    switch (temperature_status)
+    {
+    case TEMP_NORMAL:
+        PCMON_WriteAt(12, 15, "NORMAL", 18);
+        break;
+
+    case TEMP_WARNING:
+        PCMON_WriteAt(12, 15, "FIRE WARNING", 18);
+        break;
+
+    case TEMP_DANGER:
+        PCMON_WriteAt(12, 15, "FIRE DANGER", 18);
+        break;
+
+    default:
+        PCMON_WriteAt(12, 15, "UNKNOWN", 18);
+        break;
+    }
 }
 

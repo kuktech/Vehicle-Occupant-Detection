@@ -56,6 +56,15 @@ typedef enum
 #define PIR_PORT        PORTE
 #define PIR_PIN         PE6
 
+/* Temperature Detection */
+
+#define TEMP_WARNING_THRESHOLD_TENTHS_C    300U
+#define TEMP_DANGER_THRESHOLD_TENTHS_C     330U
+
+#define TEMP_STATUS_CONFIRM_TIME_MS        5000U
+
+#define TEMP_STATUS_SAMPLE_INTERVAL_MS     US_SAMPLE_INTERVAL_MS
+
 /* LCD */
 #define LCD_WDATA PORTA     // LCD 데이터 포트 정의
 #define LCD_WINST PORTA

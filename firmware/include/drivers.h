@@ -10,5 +10,6 @@
 #include "communication/pc_monitor.h"
 
 #include "logic/occupancy.h"
+#include "logic/temperature_status.h"
 
 #endif /* DRIVERS_H */

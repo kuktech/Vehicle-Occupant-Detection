@@ -45,23 +45,23 @@ int main(void)
 
     /* 최종 센서 융합 상태 */
     OccupancyState occupancy_state;
-
     SystemMode system_mode = SYSTEM_MODE_MONITORING;
     
     uint16_t temperature_tenths_c = 0;
+    TemperatureState temperature_status = TEMP_NORMAL;
 
     LCD_Init();
 
     US_Init();
     PIR_Init();
     TEMP_Init();
-
+    
     Occupancy_Init();
+    TEMP_STATUS_Init();
 
     PCMON_Init();
 
     LCD_Clear();
-
 
     while (1)
     {
@@ -73,7 +73,8 @@ int main(void)
 
         /* 초음파 센서 자체 감지 필터 */
         us_filter_status = Occupancy_Update(us_status, distance_tenths);
-
+        /* 온도 상태 판정 */
+        temperature_status = TEMP_STATUS_Update(temperature_tenths_c);
 
         /* 초음파 + PIR 센서 융합 */
         occupancy_state =
@@ -163,10 +164,9 @@ int main(void)
         us_status,
         distance_tenths,
         pir_state,
-        temperature_tenths_c
+        temperature_tenths_c,
+        temperature_status
         );
-
-
         _delay_ms(US_SAMPLE_INTERVAL_MS);
     }
 }
