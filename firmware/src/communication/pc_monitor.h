@@ -14,8 +14,6 @@ void PCMON_Update(SystemMode system_mode,
                   uint16_t temperature_tenths_c,
                   TemperatureState temperature_status,
                   CollisionState collision_status,
-                  uint8_t door_closed,
-                  uint16_t ignition_adc,
-                  uint16_t ignition_voltage_mV);
+                  uint8_t door_closed);
 
 #endif

@@ -8,8 +8,10 @@
 
 typedef enum
 {
-    SYSTEM_MODE_DRIVING = 0,
-    SYSTEM_MODE_MONITORING = 1
+    SYSTEM_MODE_UNKNOWN = 0,
+    SYSTEM_MODE_DRIVING,
+    SYSTEM_MODE_STANDBY,
+    SYSTEM_MODE_MONITORING
 } SystemMode;
 
 /* Occupancy Detection State */
@@ -35,6 +37,14 @@ typedef enum
     COLLISION_NORMAL = 0,
     COLLISION_DETECTED
 } CollisionState;
+
+/* Ignition State */
+typedef enum
+{
+    IGNITION_UNKNOWN = 0,
+    IGNITION_OFF,
+    IGNITION_ON
+} IgnitionState;
 
 /* Ultrasonic Occupancy Detection */
 #define US_BASELINE_DISTANCE_TENTHS_CM    83U   /* 빈 좌석 기준거리: 8.3cm = 83 (0.1cm 단위) */
@@ -106,10 +116,11 @@ typedef enum
 #define DOOR_CLOSED_ACTIVE_LEVEL DOOR_CLOSED_ACTIVE_LOW
 
 /* Ignition Switch ELB060672 */
-#define IGNITION_ADC_CHANNEL     2U
-#define IGNITION_ADC_PIN         PF2
-
-#define IGNITION_ADC_REFERENCE_MV 5000UL
+#define IGNITION_ADC_CHANNEL       2U
+#define IGNITION_ADC_PIN           PF2
+/* 시동 판정 임계값 */
+#define IGNITION_ADC_ON_THRESHOLD  1000U
+#define IGNITION_ADC_OFF_THRESHOLD 20U
 
 /* LCD */
 #define LCD_WDATA PORTA     // LCD 데이터 포트 정의
