@@ -90,6 +90,21 @@ typedef enum
 /* LED 점멸 반주기 */
 #define LED_BLINK_INTERVAL_MS 600U
 
+/* Buzzer */
+#define BUZZER_FREQUENCY_HZ       1000U
+#define BUZZER_ON_INTERVAL_MS      400U
+#define BUZZER_OFF_INTERVAL_MS     400U
+
+/* Door Switch KW-10R */
+#define DOOR_DDR        DDRE
+#define DOOR_PORT       PORTE
+#define DOOR_PIN        PE5
+/* 문 닫힘 판정 극성 */
+#define DOOR_CLOSED_ACTIVE_LOW    0
+#define DOOR_CLOSED_ACTIVE_HIGH   1
+
+#define DOOR_CLOSED_ACTIVE_LEVEL DOOR_CLOSED_ACTIVE_LOW
+
 /* LCD */
 #define LCD_WDATA PORTA     // LCD 데이터 포트 정의
 #define LCD_WINST PORTA

@@ -50,6 +50,8 @@ int main(void)
 
     CollisionState collision_status = COLLISION_NORMAL;
 
+    uint8_t door_closed;
+
     LCD_Init();
 
     US_Init();
@@ -57,11 +59,14 @@ int main(void)
     TEMP_Init();
     COLLISION_Init();
     RGB_LED_Init();
+    BUZZER_Init();
 
     Occupancy_Init();
     TEMP_STATUS_Init();
     COLLISION_STATUS_Init();
+    DOOR_Init();
     LED_STATUS_Init();
+    BUZZER_STATUS_Init();
 
     /* 전역 인터럽트 활성화 */
     sei();
@@ -85,6 +90,8 @@ int main(void)
         /* 충돌 상태 판정 */
         collision_status = COLLISION_STATUS_Update();
 
+        door_closed = DOOR_ReadClosed();
+
         /* 초음파 + PIR 센서 융합 */
         occupancy_state =
             Occupancy_Classify(
@@ -93,7 +100,6 @@ int main(void)
                 pir_state
             );
 
-        
         /* RGB LED 상태 갱신 */
         RGB_LED_SetColor(
             LED_STATUS_Update(
@@ -101,6 +107,9 @@ int main(void)
                 temperature_status
             )
         );
+
+        /* 부저 상태 갱신 */
+        BUZZER_STATUS_Update(temperature_status);
 
         /* 첫 번째 줄: 초음파 거리 */
         LCD_Pos(0, 0);
@@ -175,7 +184,7 @@ int main(void)
 
 
         /* PC 모니터 */
-       PCMON_Update(
+      PCMON_Update(
         system_mode,
         occupancy_state,
         us_status,
@@ -183,7 +192,8 @@ int main(void)
         pir_state,
         temperature_tenths_c,
         temperature_status,
-        collision_status
+        collision_status,
+        door_closed
     );
         _delay_ms(US_SAMPLE_INTERVAL_MS);
     }

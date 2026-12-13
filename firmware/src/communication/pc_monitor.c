@@ -102,8 +102,10 @@ static void PCMON_DrawScreen(void)
     PCMON_WriteAt(16, 1, "COLLISION STATUS :", 20);
     PCMON_WriteAt(17, 1, "COLLISION SENSOR :", 20);
 
-    PCMON_WriteAt(19, 1, "------------------------------", 30);
-    PCMON_WriteAt(20, 1, "FUTURE MODULES : RESERVED", 30);
+    PCMON_WriteAt(19, 1, "DOOR STATUS :", 20);
+
+    PCMON_WriteAt(21, 1, "------------------------------", 30);
+    PCMON_WriteAt(22, 1, "FUTURE MODULES : RESERVED", 30);
 }
 
 /* USART1 초기화 */
@@ -140,7 +142,8 @@ void PCMON_Update(SystemMode system_mode,
                   uint8_t pir_state,
                   uint16_t temperature_tenths_c,
                   TemperatureState temperature_status,
-                  CollisionState collision_status)
+                  CollisionState collision_status,
+                  uint8_t door_closed)
 {
     /* 시스템 모드 */
     switch (system_mode)
@@ -282,6 +285,16 @@ void PCMON_Update(SystemMode system_mode,
             PCMON_WriteAt(16, 20, "UNKNOWN", 18);
 
             break;
+    }
+
+    /* 차량 문 스위치 */
+    if (door_closed)
+    {
+        PCMON_WriteAt(19, 20, "CLOSED", 18);
+    }
+    else
+    {
+        PCMON_WriteAt(19, 20, "OPEN", 18);
     }
 }
 
