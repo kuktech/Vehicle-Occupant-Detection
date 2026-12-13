@@ -76,6 +76,20 @@ typedef enum
 
 #define COLLISION_ACTIVE_LEVEL     COLLISION_ACTIVE_LOW
 
+/* RGB LED HW-479 */
+#define RGB_LED_DDR     DDRC
+#define RGB_LED_PORT    PORTC
+
+#define RGB_LED_R_PIN   PC1
+#define RGB_LED_G_PIN   PC2
+#define RGB_LED_B_PIN   PC3
+/* LED 출력 극성 */
+#define RGB_LED_ACTIVE_HIGH  1
+#define RGB_LED_ACTIVE_LOW   0
+#define RGB_LED_ACTIVE_LEVEL RGB_LED_ACTIVE_HIGH
+/* LED 점멸 반주기 */
+#define LED_BLINK_INTERVAL_MS 600U
+
 /* LCD */
 #define LCD_WDATA PORTA     // LCD 데이터 포트 정의
 #define LCD_WINST PORTA

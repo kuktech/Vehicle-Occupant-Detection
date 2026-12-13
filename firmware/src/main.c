@@ -56,10 +56,12 @@ int main(void)
     PIR_Init();
     TEMP_Init();
     COLLISION_Init();
-    
+    RGB_LED_Init();
+
     Occupancy_Init();
     TEMP_STATUS_Init();
     COLLISION_STATUS_Init();
+    LED_STATUS_Init();
 
     /* 전역 인터럽트 활성화 */
     sei();
@@ -91,6 +93,14 @@ int main(void)
                 pir_state
             );
 
+        
+        /* RGB LED 상태 갱신 */
+        RGB_LED_SetColor(
+            LED_STATUS_Update(
+                occupancy_state,
+                temperature_status
+            )
+        );
 
         /* 첫 번째 줄: 초음파 거리 */
         LCD_Pos(0, 0);
