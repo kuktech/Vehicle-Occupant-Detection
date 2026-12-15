@@ -83,19 +83,16 @@ static void RTC_SYNC_SendStatus(void)
     }
 
     /*
-     * 현재 센서 상태는 아직 연동하지 않음.
+     * 앱 데이터 형식:
+     * $ST,모드,점유,온도,온도상태,충돌,HHmm,감시시간상태
      *
-     * N : 정상 상태
-     * 250 : 임시 온도 25.0℃
-     *
-     * 필드 순서:
-     * $ST,예비,모드,점유,온도,온도상태,충돌,HHmm
+     * 현재 센서 상태는 임시값
      */
 
     snprintf(
         response,
         sizeof(response),
-        "$ST,0,%c,N,250,N,N,%02u%02u\n",
+        "$ST,%c,N,250,N,N,%02u%02u,0\n",
         mode,
         time.hour,
         time.minute
