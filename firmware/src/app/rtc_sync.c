@@ -52,12 +52,20 @@ static void RTC_SYNC_SendTime(void)
 
 
 /* 시스템 상태 앱으로 전송 */
-void RTC_SYNC_SendStatus(void)
+void RTC_SYNC_SendStatus(
+    OccupancyState occupancy,
+    uint16_t temperature,
+    TemperatureState temp_status,
+    CollisionState collision
+)
 {
     RTC_Time time;
 
     char response[40];
     char mode;
+    char occupancy_char;
+    char temperature_char;
+    char collision_char;
 
     /* 현재 시스템 모드 */
     switch (SYSTEM_STATUS_GetMode())
@@ -75,6 +83,46 @@ void RTC_SYNC_SendStatus(void)
             break;
     }
 
+    /* 점유 상태 */
+    switch (occupancy)
+    {
+        case OCCUPANCY_OBJECT:
+            occupancy_char = 'O';
+            break;
+
+        case OCCUPANCY_OCCUPANT:
+            occupancy_char = 'P';
+            break;
+
+        case OCCUPANCY_CHECK:
+            occupancy_char = 'C';
+            break;
+
+        default:
+            occupancy_char = 'N';
+            break;
+    }
+
+    /* 온도 상태 */
+    switch (temp_status)
+    {
+        case TEMP_DANGER:
+            temperature_char = 'D';
+            break;
+
+        case TEMP_WARNING:
+            temperature_char = 'W';
+            break;
+
+        default:
+            temperature_char = 'N';
+            break;
+    }
+
+    /* 충돌 상태 */
+    collision_char =
+        (collision == COLLISION_DETECTED) ? 'C' : 'N';
+
     /* RTC 시간 읽기 */
     if (!DS1307_GetTime(&time))
     {
@@ -85,15 +133,17 @@ void RTC_SYNC_SendStatus(void)
     /*
      * 앱 데이터 형식:
      * $ST,모드,점유,온도,온도상태,충돌,HHmm,감시시간상태
-     *
-     * 현재 센서 상태는 임시값
      */
 
     snprintf(
         response,
         sizeof(response),
-        "$ST,%c,N,250,N,N,%02u%02u,0\n",
+        "$ST,%c,%c,%u,%c,%c,%02u%02u,0\n",
         mode,
+        occupancy_char,
+        temperature,
+        temperature_char,
+        collision_char,
         time.hour,
         time.minute
     );
@@ -110,7 +160,12 @@ static void RTC_SYNC_ProcessCommand(char *command)
     /* 초기 상태 요청 */
     if (strcmp(command, "Q") == 0)
     {
-        RTC_SYNC_SendStatus();
+       void RTC_SYNC_SendStatus(
+    OccupancyState occupancy,
+    uint16_t temperature,
+    TemperatureState temp_status,
+    CollisionState collision
+    );
         return;
     }
 

@@ -122,6 +122,11 @@ int main(void)
 
     IgnitionState ignition_state = IGNITION_UNKNOWN;
 
+    /* 마지막으로 앱에 전송한 상태 */
+    OccupancyState sent_occupancy_state = OCCUPANCY_NORMAL;
+    TemperatureState sent_temperature_status = TEMP_NORMAL;
+    CollisionState sent_collision_status = COLLISION_NORMAL;
+
     /* 하드웨어 초기화 */
     LCD_Init();
 
@@ -188,9 +193,9 @@ int main(void)
         );
 
 
-        /*
-         * 2. 시스템 모드 변경 확인
-         */
+       /*
+ * 2. 시스템 모드 변경 확인
+ */
 
         if (system_mode != previous_mode)
         {
@@ -198,17 +203,38 @@ int main(void)
             if (previous_mode == SYSTEM_MODE_MONITORING)
             {
                 MONITORING_Stop();
+
+                occupancy_state = OCCUPANCY_NORMAL;
+                temperature_status = TEMP_NORMAL;
+                collision_status = COLLISION_NORMAL;
             }
 
             /* 새로운 감시모드 진입 */
             if (system_mode == SYSTEM_MODE_MONITORING)
             {
                 MONITORING_Start();
+
+                occupancy_state = OCCUPANCY_NORMAL;
+                temperature_status = TEMP_NORMAL;
+                collision_status = COLLISION_NORMAL;
             }
 
             /* 모드 표시 */
             LCD_DisplayMode(system_mode);
-            RTC_SYNC_SendStatus();
+
+            /* 변경된 시스템 상태 전송 */
+            RTC_SYNC_SendStatus(
+                occupancy_state,
+                temperature_tenths_c,
+                temperature_status,
+                collision_status
+            );
+
+            /* 마지막 전송 상태 저장 */
+            sent_occupancy_state = occupancy_state;
+            sent_temperature_status = temperature_status;
+            sent_collision_status = collision_status;
+
             previous_mode = system_mode;
         }
 
@@ -359,6 +385,26 @@ int main(void)
                 break;
         }
 
+        /*
+        * 9-1. 앱 상태 변경 감지 및 전송
+        */
+
+        if (occupancy_state != sent_occupancy_state ||
+            temperature_status != sent_temperature_status ||
+            collision_status != sent_collision_status)
+        {
+            RTC_SYNC_SendStatus(
+                occupancy_state,
+                temperature_tenths_c,
+                temperature_status,
+                collision_status
+            );
+
+            /* 마지막 전송 상태 갱신 */
+            sent_occupancy_state = occupancy_state;
+            sent_temperature_status = temperature_status;
+            sent_collision_status = collision_status;
+        }
 
         /*
          * 10. PC 모니터
