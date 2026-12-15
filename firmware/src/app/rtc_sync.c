@@ -2,6 +2,7 @@
 
 #include "communication/hc06.h"
 #include "drivers/rtc/ds1307.h"
+#include "logic/system_status.h"
 
 #define COMMAND_BUFFER_SIZE 24
 
@@ -29,7 +30,6 @@ static uint8_t IsDigitString(const char *str)
 static void RTC_SYNC_SendTime(void)
 {
     RTC_Time time;
-
     char response[24];
 
     if (!DS1307_GetTime(&time))
@@ -51,17 +51,77 @@ static void RTC_SYNC_SendTime(void)
 }
 
 
+/* 시스템 상태 앱으로 전송 */
+static void RTC_SYNC_SendStatus(void)
+{
+    RTC_Time time;
+
+    char response[40];
+    char mode;
+
+    /* 현재 시스템 모드 */
+    switch (SYSTEM_STATUS_GetMode())
+    {
+        case SYSTEM_MODE_DRIVING:
+            mode = 'I';
+            break;
+
+        case SYSTEM_MODE_MONITORING:
+            mode = 'M';
+            break;
+
+        default:
+            mode = 'S';
+            break;
+    }
+
+    /* RTC 시간 읽기 */
+    if (!DS1307_GetTime(&time))
+    {
+        time.hour = 0;
+        time.minute = 0;
+    }
+
+    /*
+     * 현재 센서 상태는 아직 연동하지 않음.
+     *
+     * N : 정상 상태
+     * 250 : 임시 온도 25.0℃
+     *
+     * 필드 순서:
+     * $ST,예비,모드,점유,온도,온도상태,충돌,HHmm
+     */
+
+    snprintf(
+        response,
+        sizeof(response),
+        "$ST,0,%c,N,250,N,N,%02u%02u\n",
+        mode,
+        time.hour,
+        time.minute
+    );
+
+    HC06_SendString(response);
+}
+
+
 /* 명령 처리 */
 static void RTC_SYNC_ProcessCommand(char *command)
 {
     RTC_Time time;
+
+    /* 초기 상태 요청 */
+    if (strcmp(command, "Q") == 0)
+    {
+        RTC_SYNC_SendStatus();
+        return;
+    }
 
     /* 스마트폰 시간 동기화 */
     if (strncmp(command, "T ", 2) == 0)
     {
         char *value = command + 2;
 
-        /* 시간 문자열 검사 */
         if (strlen(value) != 6 ||
             !IsDigitString(value))
         {
@@ -81,7 +141,6 @@ static void RTC_SYNC_ProcessCommand(char *command)
             (value[4] - '0') * 10 +
             (value[5] - '0');
 
-        /* 시간 범위 검사 */
         if (time.hour > 23 ||
             time.minute > 59 ||
             time.second > 59)
@@ -90,22 +149,16 @@ static void RTC_SYNC_ProcessCommand(char *command)
             return;
         }
 
-        /* RTC 기록 */
         if (!DS1307_SetTime(&time))
         {
             HC06_SendString("$ER,T_WRITE\n");
             return;
         }
 
-        /*
-         * 앱은 $OK,T 수신 후
-         * 자동으로 G 명령을 전송한다.
-         */
         HC06_SendString("$OK,T\n");
 
         return;
     }
-
 
     /* RTC 시간 조회 */
     if (strcmp(command, "G") == 0)
@@ -113,11 +166,6 @@ static void RTC_SYNC_ProcessCommand(char *command)
         RTC_SYNC_SendTime();
         return;
     }
-
-    /*
-     * Q, R, W, AS, AT, AC는
-     * 현재 RTC 동기화 단계에서는 처리하지 않는다.
-     */
 }
 
 
@@ -163,7 +211,6 @@ void RTC_SYNC_Task(void)
         }
         else
         {
-            /* 명령 길이 초과 */
             command_index = 0;
         }
     }

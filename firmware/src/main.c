@@ -170,15 +170,15 @@ int main(void)
 
         ignition_state = IGNITION_ReadState();
         door_closed = DOOR_ReadClosed();
-        /* 스마트폰 RTC 시간 동기화 처리 */
-        RTC_SYNC_Task();
+       
 
         system_mode =
             SYSTEM_STATUS_Update(
                 ignition_state,
                 door_closed
             );
-
+        /* 스마트폰 RTC 시간 동기화 처리 */
+        RTC_SYNC_Task();
 
         /* PC 모니터에 시스템 상태 갱신 */
         PCMON_UpdateSystemStatus(
@@ -228,7 +228,7 @@ int main(void)
 
             continue;
         }
-        
+
         /*
          * 4. 감시모드 센서 측정
          */
