@@ -47,7 +47,7 @@ typedef enum
 } IgnitionState;
 
 /* Ultrasonic Occupancy Detection */
-#define US_BASELINE_DISTANCE_TENTHS_CM    83U   /* 빈 좌석 기준거리: 8.3cm = 83 (0.1cm 단위) */
+#define US_BASELINE_DISTANCE_TENTHS_CM    73U   /* 빈 좌석 기준거리: 8.3cm = 83 (0.1cm 단위) */
 #define US_DETECTION_THRESHOLD_TENTHS_CM  5U    /* 감지 임계거리: 0.5cm = 5 (0.1cm 단위) */
 #define US_DETECTION_VALID_TIME_MS        1000U /* 감지 유효 시간 */
 #define US_SAMPLE_INTERVAL_MS             200U  /* 초음파 측정 주기 */
