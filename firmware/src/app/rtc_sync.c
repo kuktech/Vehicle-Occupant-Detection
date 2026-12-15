@@ -51,101 +51,35 @@ static void RTC_SYNC_SendTime(void)
 }
 
 
-/* 시스템 상태 앱으로 전송 */
-void RTC_SYNC_SendStatus(
-    OccupancyState occupancy,
-    uint16_t temperature,
-    TemperatureState temp_status,
-    CollisionState collision
-)
+/* 시스템 모드 앱으로 전송 */
+void RTC_SYNC_SendMode(SystemMode mode)
 {
-    RTC_Time time;
+    char response[16];
+    char mode_char;
 
-    char response[40];
-    char mode;
-    char occupancy_char;
-    char temperature_char;
-    char collision_char;
-
-    /* 현재 시스템 모드 */
-    switch (SYSTEM_STATUS_GetMode())
+    switch (mode)
     {
         case SYSTEM_MODE_DRIVING:
-            mode = 'I';
+            mode_char = 'I';
+            break;
+
+        case SYSTEM_MODE_STANDBY:
+            mode_char = 'S';
             break;
 
         case SYSTEM_MODE_MONITORING:
-            mode = 'M';
+            mode_char = 'M';
             break;
 
         default:
-            mode = 'S';
-            break;
+            return;
     }
-
-    /* 점유 상태 */
-    switch (occupancy)
-    {
-        case OCCUPANCY_OBJECT:
-            occupancy_char = 'O';
-            break;
-
-        case OCCUPANCY_OCCUPANT:
-            occupancy_char = 'P';
-            break;
-
-        case OCCUPANCY_CHECK:
-            occupancy_char = 'C';
-            break;
-
-        default:
-            occupancy_char = 'N';
-            break;
-    }
-
-    /* 온도 상태 */
-    switch (temp_status)
-    {
-        case TEMP_DANGER:
-            temperature_char = 'D';
-            break;
-
-        case TEMP_WARNING:
-            temperature_char = 'W';
-            break;
-
-        default:
-            temperature_char = 'N';
-            break;
-    }
-
-    /* 충돌 상태 */
-    collision_char =
-        (collision == COLLISION_DETECTED) ? 'C' : 'N';
-
-    /* RTC 시간 읽기 */
-    if (!DS1307_GetTime(&time))
-    {
-        time.hour = 0;
-        time.minute = 0;
-    }
-
-    /*
-     * 앱 데이터 형식:
-     * $ST,모드,점유,온도,온도상태,충돌,HHmm,감시시간상태
-     */
 
     snprintf(
         response,
         sizeof(response),
-        "$ST,%c,%c,%u,%c,%c,%02u%02u,0\n",
-        mode,
-        occupancy_char,
-        temperature,
-        temperature_char,
-        collision_char,
-        time.hour,
-        time.minute
+        "$MD,%c\n",
+        mode_char
     );
 
     HC06_SendString(response);
@@ -157,15 +91,10 @@ static void RTC_SYNC_ProcessCommand(char *command)
 {
     RTC_Time time;
 
-    /* 초기 상태 요청 */
+    /* 초기 모드 요청 */
     if (strcmp(command, "Q") == 0)
     {
-       void RTC_SYNC_SendStatus(
-    OccupancyState occupancy,
-    uint16_t temperature,
-    TemperatureState temp_status,
-    CollisionState collision
-    );
+        RTC_SYNC_SendMode(SYSTEM_STATUS_GetMode());
         return;
     }
 
