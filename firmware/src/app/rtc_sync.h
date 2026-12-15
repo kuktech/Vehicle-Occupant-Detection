@@ -5,5 +5,6 @@
 
 void RTC_SYNC_Init(void);
 void RTC_SYNC_Task(void);
+void RTC_SYNC_SendStatus(void);
 
 #endif

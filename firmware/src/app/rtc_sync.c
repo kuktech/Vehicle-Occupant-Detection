@@ -52,7 +52,7 @@ static void RTC_SYNC_SendTime(void)
 
 
 /* 시스템 상태 앱으로 전송 */
-static void RTC_SYNC_SendStatus(void)
+void RTC_SYNC_SendStatus(void)
 {
     RTC_Time time;
 

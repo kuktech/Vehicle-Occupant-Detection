@@ -208,7 +208,7 @@ int main(void)
 
             /* 모드 표시 */
             LCD_DisplayMode(system_mode);
-
+            RTC_SYNC_SendStatus();
             previous_mode = system_mode;
         }
 
