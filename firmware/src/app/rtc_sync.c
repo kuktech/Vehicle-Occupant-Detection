@@ -141,10 +141,17 @@ static void RTC_SYNC_ProcessCommand(char *command)
         return;
     }
 
-    /* RTC 시간 조회 */
+    /* RTC 시간 조회 (앱이 1초마다 폴링) */
     if (strcmp(command, "G") == 0)
     {
         RTC_SYNC_SendTime();
+
+        /*
+         * 모드도 매 폴링마다 함께 전송한다.
+         * 모드 전환 시 1회 송신(push)이 유실되거나 오염돼도
+         * 최대 1초 안에 앱이 현재 모드로 자동 복구된다.
+         */
+        RTC_SYNC_SendMode(SYSTEM_STATUS_GetMode());
         return;
     }
 }
