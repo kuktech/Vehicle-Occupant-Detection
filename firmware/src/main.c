@@ -146,6 +146,13 @@ int main(void)
     LED_STATUS_Init();
     BUZZER_STATUS_Init();
 
+    /* RTC 초기화 */
+    DS1307_Init();
+    /* HC-06 초기화 */
+    HC06_Init();
+    /* RTC 시간 동기화 모듈 초기화 */
+    RTC_SYNC_Init();
+
     /* 전역 인터럽트 활성화 */
     sei();
 
@@ -163,6 +170,8 @@ int main(void)
 
         ignition_state = IGNITION_ReadState();
         door_closed = DOOR_ReadClosed();
+        /* 스마트폰 RTC 시간 동기화 처리 */
+        RTC_SYNC_Task();
 
         system_mode =
             SYSTEM_STATUS_Update(
@@ -210,20 +219,16 @@ int main(void)
 
         if (system_mode != SYSTEM_MODE_MONITORING)
         {
-            /*
-             * 운전모드 / 대기모드에서는
-             * 감시 센서 및 출력 로직을 실행하지 않음
-             */
-
             RGB_LED_SetColor(RGB_OFF);
             BUZZER_Stop();
+
+            RTC_SYNC_Task();
 
             _delay_ms(US_SAMPLE_INTERVAL_MS);
 
             continue;
         }
-
-
+        
         /*
          * 4. 감시모드 센서 측정
          */

@@ -7,6 +7,8 @@
 #include <util/delay.h>
 #include <avr/interrupt.h>
 #include <util/atomic.h>
+#include <stdio.h>
+#include <string.h>
 
 #include "config.h"
 

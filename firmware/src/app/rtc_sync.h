@@ -1,0 +1,9 @@
+#ifndef RTC_SYNC_H
+#define RTC_SYNC_H
+
+#include "common.h"
+
+void RTC_SYNC_Init(void);
+void RTC_SYNC_Task(void);
+
+#endif
