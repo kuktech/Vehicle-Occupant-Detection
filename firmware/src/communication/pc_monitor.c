@@ -1,6 +1,12 @@
 
 #include "pc_monitor.h"
 
+/* Bluetooth 로그 출력 영역 */
+#define PCMON_LOG_TOP       24
+#define PCMON_LOG_BOTTOM    40
+
+static uint8_t log_row = PCMON_LOG_TOP;
+
 
 #define PCMON_BAUD  115200UL
 #define PCMON_UBRR  ((F_CPU / (16UL * PCMON_BAUD)) - 1UL)
@@ -132,6 +138,12 @@ void PCMON_Init(void)
 
     /* 화면 최초 1회 구성 */
     PCMON_DrawScreen();
+
+    /* Bluetooth 로그 영역 초기화 */
+    PCMON_SendString("\x1B[24;40r");
+    PCMON_SetCursor(24, 1);
+
+    log_row = PCMON_LOG_TOP;
 }
 
 
@@ -323,4 +335,64 @@ void PCMON_UpdateSystemStatus(
     {
         PCMON_WriteAt(6, 20, "OPEN", 18);
     }
+}
+
+
+
+/* Bluetooth 로그 출력 공통 함수 */
+static void PCMON_LogBluetooth(const char *direction,
+                               const char *data)
+{
+    /* 로그 출력 위치 지정 */
+    PCMON_SetCursor(log_row, 1);
+
+    /* 송수신 방향 표시 */
+    PCMON_SendString(direction);
+
+    /* 데이터 출력 */
+    while (*data)
+    {
+        /* CR은 무시 */
+        if (*data == '\r')
+        {
+            data++;
+            continue;
+        }
+
+        /* LF는 로그 한 줄의 종료 */
+        if (*data == '\n')
+            break;
+
+        PCMON_SendChar(*data++);
+    }
+
+    /* 줄바꿈 */
+    PCMON_SendString("\r\n");
+
+    /* 로그 영역 순환 */
+    if (log_row < PCMON_LOG_BOTTOM)
+    {
+        log_row++;
+    }
+    else
+    {
+        /* 로그 영역만 스크롤 */
+        PCMON_SendString("\x1B[24;40r");
+
+        log_row = PCMON_LOG_BOTTOM;
+    }
+}
+
+
+/* HC-06 수신 로그 */
+void PCMON_LogBluetoothRx(const char *data)
+{
+    PCMON_LogBluetooth("[RX] ", data);
+}
+
+
+/* HC-06 송신 로그 */
+void PCMON_LogBluetoothTx(const char *data)
+{
+    PCMON_LogBluetooth("[TX] ", data);
 }

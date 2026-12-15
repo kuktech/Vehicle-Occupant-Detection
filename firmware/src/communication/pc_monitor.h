@@ -19,4 +19,8 @@ void PCMON_UpdateSystemStatus(
     IgnitionState ignition_state,
     uint8_t door_closed
                     );
+
+/* HC-06 Bluetooth 통신 로그 */
+void PCMON_LogBluetoothRx(const char *data);
+void PCMON_LogBluetoothTx(const char *data);
 #endif

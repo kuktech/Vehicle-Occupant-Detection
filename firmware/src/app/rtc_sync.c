@@ -3,6 +3,7 @@
 #include "communication/hc06.h"
 #include "drivers/rtc/ds1307.h"
 #include "logic/system_status.h"
+#include "communication/pc_monitor.h"
 
 #define COMMAND_BUFFER_SIZE 24
 
@@ -10,6 +11,13 @@ static char command_buffer[COMMAND_BUFFER_SIZE];
 
 static uint8_t command_index = 0;
 
+/* HC-06 송신 및 PC 모니터 로그 */
+static void RTC_SYNC_SendBluetooth(const char *data)
+{
+    PCMON_LogBluetoothTx(data);
+
+    HC06_SendString(data);
+}
 
 /* 숫자 문자열 검사 */
 static uint8_t IsDigitString(const char *str)
@@ -34,7 +42,7 @@ static void RTC_SYNC_SendTime(void)
 
     if (!DS1307_GetTime(&time))
     {
-        HC06_SendString("$ER,RTC_READ\n");
+        RTC_SYNC_SendBluetooth("$ER,RTC_READ\n");
         return;
     }
 
@@ -47,7 +55,7 @@ static void RTC_SYNC_SendTime(void)
         time.second
     );
 
-    HC06_SendString(response);
+    RTC_SYNC_SendBluetooth(response);
 }
 
 
@@ -82,7 +90,7 @@ void RTC_SYNC_SendMode(SystemMode mode)
         mode_char
     );
 
-    HC06_SendString(response);
+    RTC_SYNC_SendBluetooth(response);
 }
 
 
@@ -106,7 +114,7 @@ static void RTC_SYNC_ProcessCommand(char *command)
         if (strlen(value) != 6 ||
             !IsDigitString(value))
         {
-            HC06_SendString("$ER,T_FORMAT\n");
+            RTC_SYNC_SendBluetooth("$ER,T_FORMAT\n");
             return;
         }
 
@@ -126,17 +134,17 @@ static void RTC_SYNC_ProcessCommand(char *command)
             time.minute > 59 ||
             time.second > 59)
         {
-            HC06_SendString("$ER,T_RANGE\n");
+            RTC_SYNC_SendBluetooth("$ER,T_RANGE\n");
             return;
         }
 
         if (!DS1307_SetTime(&time))
         {
-            HC06_SendString("$ER,T_WRITE\n");
+            RTC_SYNC_SendBluetooth("$ER,T_WRITE\n");
             return;
         }
 
-        HC06_SendString("$OK,T\n");
+        RTC_SYNC_SendBluetooth("$OK,T\n");
 
         return;
     }
@@ -183,7 +191,10 @@ void RTC_SYNC_Task(void)
             command_buffer[command_index] = '\0';
 
             if (command_index > 0)
-            {
+{
+                /* HC-06 수신 명령 로그 */
+                PCMON_LogBluetoothRx(command_buffer);
+
                 RTC_SYNC_ProcessCommand(command_buffer);
             }
 
