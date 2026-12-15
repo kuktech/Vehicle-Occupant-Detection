@@ -10,15 +10,13 @@ static char command_buffer[COMMAND_BUFFER_SIZE];
 static uint8_t command_index = 0;
 
 
-/* 숫자 문자열 검증 */
+/* 숫자 문자열 검사 */
 static uint8_t IsDigitString(const char *str)
 {
     while (*str)
     {
         if (*str < '0' || *str > '9')
-        {
             return 0;
-        }
 
         str++;
     }
@@ -27,7 +25,7 @@ static uint8_t IsDigitString(const char *str)
 }
 
 
-/* 현재 RTC 시간 앱으로 전송 */
+/* RTC 시간 앱으로 전송 */
 static void RTC_SYNC_SendTime(void)
 {
     RTC_Time time;
@@ -63,6 +61,7 @@ static void RTC_SYNC_ProcessCommand(char *command)
     {
         char *value = command + 2;
 
+        /* 시간 문자열 검사 */
         if (strlen(value) != 6 ||
             !IsDigitString(value))
         {
@@ -82,19 +81,31 @@ static void RTC_SYNC_ProcessCommand(char *command)
             (value[4] - '0') * 10 +
             (value[5] - '0');
 
+        /* 시간 범위 검사 */
+        if (time.hour > 23 ||
+            time.minute > 59 ||
+            time.second > 59)
+        {
+            HC06_SendString("$ER,T_RANGE\n");
+            return;
+        }
+
+        /* RTC 기록 */
         if (!DS1307_SetTime(&time))
         {
             HC06_SendString("$ER,T_WRITE\n");
             return;
         }
 
+        /*
+         * 앱은 $OK,T 수신 후
+         * 자동으로 G 명령을 전송한다.
+         */
         HC06_SendString("$OK,T\n");
-
-        /* 기록한 RTC 시간 재조회 */
-        RTC_SYNC_SendTime();
 
         return;
     }
+
 
     /* RTC 시간 조회 */
     if (strcmp(command, "G") == 0)
@@ -102,6 +113,11 @@ static void RTC_SYNC_ProcessCommand(char *command)
         RTC_SYNC_SendTime();
         return;
     }
+
+    /*
+     * Q, R, W, AS, AT, AC는
+     * 현재 RTC 동기화 단계에서는 처리하지 않는다.
+     */
 }
 
 
@@ -123,11 +139,9 @@ void RTC_SYNC_Task(void)
     {
         /* CR 무시 */
         if (data == '\r')
-        {
             continue;
-        }
 
-        /* 명령 종료 */
+        /* LF: 명령 종료 */
         if (data == '\n')
         {
             command_buffer[command_index] = '\0';
