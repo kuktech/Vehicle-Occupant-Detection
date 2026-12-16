@@ -185,7 +185,18 @@ int main(void)
             occupancy_state = OCCUPANCY_NORMAL;
             us_filter_status = OCC_FILTER_CLEAR;
         }
+        /* 충돌 확인 명령에 따른 감지 상태 초기화 */
+        if (RTC_SYNC_ConsumeCollisionAck())
+        {
+            /* 충돌 인터럽트 이벤트 초기화 */
+            COLLISION_ClearEvent();
 
+            /* 충돌 상태 초기화 */
+            COLLISION_STATUS_Reset();
+
+            /* 메인 루프의 상태 변수 초기화 */
+            collision_status = COLLISION_NORMAL;
+        }
         /* PC 모니터에 시스템 상태 갱신 */
         PCMON_UpdateSystemStatus(
             system_mode,

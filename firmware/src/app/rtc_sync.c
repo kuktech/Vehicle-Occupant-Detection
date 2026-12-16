@@ -14,6 +14,8 @@ static char command_buffer[COMMAND_BUFFER_SIZE];
 static uint8_t command_index = 0;
 /* 뒷좌석 확인 명령 수신 플래그 */
 static uint8_t seat_ack_pending = 0;
+/* 충돌 확인 명령 수신 플래그 */
+static uint8_t collision_ack_pending = 0;
 
 /* HC-06 송신 및 PC 모니터 로그 */
 static void RTC_SYNC_SendBluetooth(const char *data)
@@ -178,9 +180,18 @@ static void RTC_SYNC_ProcessCommand(char *command)
 
         return;
     }
+    /* 충돌 감지 상태 확인 및 초기화 */
+    if (strcmp(command, "AC") == 0)
+    {
+        if (SYSTEM_STATUS_GetMode() == SYSTEM_MODE_MONITORING)
+        {
+            collision_ack_pending = 1;
+        }
+
+        return;
+    }
 }
-
-
+    
 /* 초기화 */
 void RTC_SYNC_Init(void)
 {
@@ -237,6 +248,18 @@ uint8_t RTC_SYNC_ConsumeSeatAck(void)
     if (seat_ack_pending)
     {
         seat_ack_pending = 0;
+        return 1;
+    }
+
+    return 0;
+}
+
+/* 충돌 확인 명령 처리 여부 반환 */
+uint8_t RTC_SYNC_ConsumeCollisionAck(void)
+{
+    if (collision_ack_pending)
+    {
+        collision_ack_pending = 0;
         return 1;
     }
 
