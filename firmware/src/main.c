@@ -376,6 +376,14 @@ int main(void)
                 break;
         }
 
+        /* 앱 상태 카드 갱신 */
+        STATUS_SYNC_Send(
+            system_mode,
+            occupancy_state,
+            temperature_tenths_c,
+            temperature_status,
+            collision_status
+        );
         /*
          * 10. PC 모니터
          */

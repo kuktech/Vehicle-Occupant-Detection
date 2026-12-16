@@ -5,6 +5,7 @@
 #include "logic/system_status.h"
 #include "communication/pc_monitor.h"
 #include "logic/occupancy.h"
+#include "status_sync.h"
 
 #define COMMAND_BUFFER_SIZE 24
 
