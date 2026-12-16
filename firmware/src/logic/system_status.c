@@ -15,15 +15,16 @@ void SYSTEM_STATUS_Init(void)
 }
 
 
-/* 시동 상태와 차량 문 상태 판정 */
+/* 시동 상태, 차량 문 상태, 예약 시간으로 시스템 모드 판정 */
 SystemMode SYSTEM_STATUS_Update(
     IgnitionState ignition,
-    uint8_t door_closed
+    uint8_t door_closed,
+    uint8_t schedule_allowed
 )
 {
     /*
      * 시동 상태 갱신
-     * UNKNOWN은 기존 상태를 유지
+     * UNKNOWN은 기존 상태 유지
      */
     if (ignition != IGNITION_UNKNOWN)
     {
@@ -36,16 +37,31 @@ SystemMode SYSTEM_STATUS_Update(
         system_mode = SYSTEM_MODE_DRIVING;
     }
 
-    /* 시동 OFF + 문 닫힘: 감시모드 */
+    /* 시동 OFF + 문 열림: 대기모드 */
     else if (ignition_state == IGNITION_OFF &&
-             door_closed == 1)
+             door_closed == 0)
+    {
+        system_mode = SYSTEM_MODE_STANDBY;
+    }
+
+    /*
+     * 시동 OFF + 문 닫힘 + 예약 시간 허용
+     * 감시모드
+     */
+    else if (ignition_state == IGNITION_OFF &&
+             door_closed == 1 &&
+             schedule_allowed == 1)
     {
         system_mode = SYSTEM_MODE_MONITORING;
     }
 
-    /* 시동 OFF + 문 열림: 대기모드 */
+    /*
+     * 시동 OFF + 문 닫힘 + 예약 시간 불허
+     * 대기모드
+     */
     else if (ignition_state == IGNITION_OFF &&
-             door_closed == 0)
+             door_closed == 1 &&
+             schedule_allowed == 0)
     {
         system_mode = SYSTEM_MODE_STANDBY;
     }

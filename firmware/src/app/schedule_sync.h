@@ -29,4 +29,10 @@ uint8_t SCHEDULE_SYNC_Get(
     ScheduleConfig *config
 );
 
+/* 현재 시각이 예약 감시 시간에 포함되는지 판정 */
+uint8_t SCHEDULE_SYNC_IsWithinTime(
+    uint8_t hour,
+    uint8_t minute
+);
+
 #endif

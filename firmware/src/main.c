@@ -122,6 +122,15 @@ int main(void)
 
     IgnitionState ignition_state = IGNITION_UNKNOWN;
 
+    RTC_Time rtc_time;
+
+    ScheduleConfig schedule_config;
+
+    uint8_t schedule_allowed = 1;
+
+    /* 예약 시간 확인 주기 */
+    uint16_t schedule_check_elapsed_ms = 1000;
+
     /* 하드웨어 초기화 */
     LCD_Init();
 
@@ -174,12 +183,63 @@ int main(void)
 
         ignition_state = IGNITION_ReadState();
         door_closed = DOOR_ReadClosed();
-       
 
+        /* 스마트폰 명령 및 예약 설정 수신 */
+        RTC_SYNC_Task();
+
+        /* 현재 예약 설정 가져오기 */
+        SCHEDULE_SYNC_Get(&schedule_config);
+
+        /*
+        * 예약 기능 비활성화 또는 시작/종료 시간 동일
+        * 시간 제한 없이 감시 허용
+        */
+        if (schedule_config.enabled == 0 ||
+            (schedule_config.start_hour == schedule_config.end_hour &&
+            schedule_config.start_minute == schedule_config.end_minute))
+        {
+            schedule_allowed = 1;
+
+            /* 다음 예약 활성화 시 즉시 RTC 확인 */
+            schedule_check_elapsed_ms = 1000;
+        }
+
+        /*
+        * 예약 기능 활성화
+        * 1초 주기로 RTC 시간 확인
+        */
+        else if (schedule_check_elapsed_ms >= 1000)
+        {
+            schedule_check_elapsed_ms = 0;
+
+            /*
+            * RTC 시간 읽기 성공
+            */
+            if (DS1307_GetTime(&rtc_time))
+            {
+                schedule_allowed =
+                    SCHEDULE_SYNC_IsWithinTime(
+                        rtc_time.hour,
+                        rtc_time.minute
+                    );
+            }
+
+            /*
+            * RTC 읽기 실패
+            * 예약 기능 활성화 상태에서는 감시 불허
+            */
+            else
+            {
+                schedule_allowed = 0;
+            }
+        }
+
+        /* 최종 시스템 모드 판정 */
         system_mode =
             SYSTEM_STATUS_Update(
                 ignition_state,
-                door_closed
+                door_closed,
+                schedule_allowed
             );
         /* 스마트폰 RTC 시간 동기화 처리 */
         RTC_SYNC_Task();
@@ -261,7 +321,15 @@ int main(void)
 
             RTC_SYNC_Task();
 
-            _delay_ms(US_SAMPLE_INTERVAL_MS);
+           _delay_ms(US_SAMPLE_INTERVAL_MS);
+
+            if (schedule_check_elapsed_ms < 1000)
+            {
+                schedule_check_elapsed_ms += US_SAMPLE_INTERVAL_MS;
+
+                if (schedule_check_elapsed_ms > 1000)
+                    schedule_check_elapsed_ms = 1000;
+            }
 
             continue;
         }
@@ -424,6 +492,14 @@ int main(void)
         );
 
 
-        _delay_ms(US_SAMPLE_INTERVAL_MS);
+       _delay_ms(US_SAMPLE_INTERVAL_MS);
+
+        if (schedule_check_elapsed_ms < 1000)
+        {
+            schedule_check_elapsed_ms += US_SAMPLE_INTERVAL_MS;
+
+            if (schedule_check_elapsed_ms > 1000)
+                schedule_check_elapsed_ms = 1000;
+        }
     }
 }
