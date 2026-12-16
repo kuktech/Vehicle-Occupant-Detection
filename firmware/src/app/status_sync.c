@@ -97,8 +97,8 @@ void STATUS_SYNC_Send(
     /* 충돌 상태 */
     collision =
         (collision_status == COLLISION_DETECTED)
-        ? '1'
-        : '0';
+        ? 'C'
+        : 'N';
 
     snprintf(
         response,
