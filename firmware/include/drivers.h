@@ -10,7 +10,7 @@
 #include "drivers/sensors/collision.h"
 #include "drivers/led/rgb_led.h"
 #include "drivers/buzzer/buzzer.h"
-
+#include "drivers/motor/motor.h"
 #include "drivers/switches/door_switch.h"
 #include "drivers/switches/ignition_switch.h"
 

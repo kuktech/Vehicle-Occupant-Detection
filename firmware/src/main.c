@@ -91,6 +91,9 @@ static void MONITORING_Stop(void)
     /* 충돌센서 인터럽트 비활성화 */
     COLLISION_Disable();
 
+    /* 모터 정지 */
+    MOTOR_Stop();
+
     /* RGB LED OFF */
     RGB_LED_SetColor(RGB_OFF);
 
@@ -141,6 +144,7 @@ int main(void)
 
     RGB_LED_Init();
     BUZZER_Init();
+    MOTOR_Init();
 
     DOOR_Init();
     IGNITION_Init();
@@ -316,6 +320,7 @@ int main(void)
 
         if (system_mode != SYSTEM_MODE_MONITORING)
         {
+            MOTOR_Stop();
             RGB_LED_SetColor(RGB_OFF);
             BUZZER_Stop();
 
@@ -366,6 +371,15 @@ int main(void)
             TEMP_STATUS_Update(
                 temperature_tenths_c
             );
+        /* 온도 위험 상태에서만 팬 구동 */
+        if (temperature_status == TEMP_DANGER)
+        {
+            MOTOR_Start();
+        }
+        else
+        {
+            MOTOR_Stop();
+        }
 
         /* 충돌 상태 */
         collision_status =

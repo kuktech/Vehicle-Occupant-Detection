@@ -122,6 +122,21 @@ typedef enum
 #define IGNITION_ADC_ON_THRESHOLD  1000U
 #define IGNITION_ADC_OFF_THRESHOLD 20U
 
+/* Motor Driver MDD3A */
+/* M1A: 방향 제어용 LOW 고정 */
+#define MOTOR_DIR_DDR          DDRB
+#define MOTOR_DIR_PORT         PORTB
+#define MOTOR_DIR_PIN          PB4
+
+/* M1B: Timer1 OC1A PWM */
+#define MOTOR_PWM_DDR          DDRB
+#define MOTOR_PWM_PORT         PORTB
+#define MOTOR_PWM_PIN          PB5
+
+/* PWM 설정 */
+#define MOTOR_PWM_TOP          1842U
+#define MOTOR_PWM_DUTY_PERCENT 40U
+
 /* LCD */
 #define LCD_WDATA PORTA     // LCD 데이터 포트 정의
 #define LCD_WINST PORTA
