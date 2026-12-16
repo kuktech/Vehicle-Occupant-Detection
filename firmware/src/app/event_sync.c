@@ -121,7 +121,7 @@ void EVENT_SYNC_Update(
     {
         if (collision == COLLISION_DETECTED)
         {
-            EVENT_SYNC_SendBluetooth("$EV,COL\n");
+            EVENT_SYNC_SendBluetooth("$EV,COL,C\n");
         }
 
         previous_collision = collision;
