@@ -16,8 +16,10 @@
 
 #include "communication/hc06.h"
 #include "drivers/rtc/ds1307.h"
+
 #include "app/rtc_sync.h"
 #include "app/status_sync.h"
+#include "app/event_sync.h"
 
 #include "logic/occupancy.h"
 #include "logic/temperature_status.h"

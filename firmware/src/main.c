@@ -152,7 +152,8 @@ int main(void)
     HC06_Init();
     /* RTC 시간 동기화 모듈 초기화 */
     RTC_SYNC_Init();
-
+    /* 이벤트 동기화 초기화 */
+    EVENT_SYNC_Init();
     /* 전역 인터럽트 활성화 */
     sei();
 
@@ -184,6 +185,8 @@ int main(void)
         {
             occupancy_state = OCCUPANCY_NORMAL;
             us_filter_status = OCC_FILTER_CLEAR;
+
+            EVENT_SYNC_ResetSeat();
         }
         /* 충돌 확인 명령에 따른 감지 상태 초기화 */
         if (RTC_SYNC_ConsumeCollisionAck())
@@ -196,6 +199,8 @@ int main(void)
 
             /* 메인 루프의 상태 변수 초기화 */
             collision_status = COLLISION_NORMAL;
+
+            EVENT_SYNC_ResetCollision();
         }
         /* PC 모니터에 시스템 상태 갱신 */
         PCMON_UpdateSystemStatus(
@@ -238,6 +243,7 @@ int main(void)
             RTC_SYNC_SendMode(system_mode);
 
             previous_mode = system_mode;
+            EVENT_SYNC_ResetAll();
         }
 
 
@@ -306,6 +312,12 @@ int main(void)
                 pir_state
             );
 
+        /* 앱 알림 및 진동 이벤트 송신 */
+        EVENT_SYNC_Update(
+            occupancy_state,
+            temperature_status,
+            collision_status
+        );
 
         /*
          * 7. RGB LED 출력
