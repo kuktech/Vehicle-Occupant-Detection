@@ -7,5 +7,5 @@ void RTC_SYNC_Init(void);
 void RTC_SYNC_Task(void);
 
 void RTC_SYNC_SendMode(SystemMode mode);
-
+uint8_t RTC_SYNC_ConsumeSeatAck(void);
 #endif

@@ -179,6 +179,12 @@ int main(void)
             );
         /* 스마트폰 RTC 시간 동기화 처리 */
         RTC_SYNC_Task();
+        /* 뒷좌석 확인 명령에 따른 감지 상태 초기화 */
+        if (RTC_SYNC_ConsumeSeatAck())
+        {
+            occupancy_state = OCCUPANCY_NORMAL;
+            us_filter_status = OCC_FILTER_CLEAR;
+        }
 
         /* PC 모니터에 시스템 상태 갱신 */
         PCMON_UpdateSystemStatus(

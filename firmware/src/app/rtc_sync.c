@@ -4,12 +4,15 @@
 #include "drivers/rtc/ds1307.h"
 #include "logic/system_status.h"
 #include "communication/pc_monitor.h"
+#include "logic/occupancy.h"
 
 #define COMMAND_BUFFER_SIZE 24
 
 static char command_buffer[COMMAND_BUFFER_SIZE];
 
 static uint8_t command_index = 0;
+/* 뒷좌석 확인 명령 수신 플래그 */
+static uint8_t seat_ack_pending = 0;
 
 /* HC-06 송신 및 PC 모니터 로그 */
 static void RTC_SYNC_SendBluetooth(const char *data)
@@ -162,6 +165,18 @@ static void RTC_SYNC_ProcessCommand(char *command)
         RTC_SYNC_SendMode(SYSTEM_STATUS_GetMode());
         return;
     }
+
+    /* 뒷좌석 감지 상태 확인 및 초기화 */
+    if (strcmp(command, "AS") == 0)
+    {
+        if (SYSTEM_STATUS_GetMode() == SYSTEM_MODE_MONITORING)
+        {
+            Occupancy_ResetDetection();
+            seat_ack_pending = 1;
+        }
+
+        return;
+    }
 }
 
 
@@ -213,4 +228,16 @@ void RTC_SYNC_Task(void)
             command_index = 0;
         }
     }
+}
+
+/* 뒷좌석 확인 명령 처리 여부 반환 */
+uint8_t RTC_SYNC_ConsumeSeatAck(void)
+{
+    if (seat_ack_pending)
+    {
+        seat_ack_pending = 0;
+        return 1;
+    }
+
+    return 0;
 }
