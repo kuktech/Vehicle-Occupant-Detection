@@ -6,6 +6,7 @@
 #include "communication/pc_monitor.h"
 #include "logic/occupancy.h"
 #include "status_sync.h"
+#include "schedule_sync.h"
 
 #define COMMAND_BUFFER_SIZE 24
 
@@ -154,7 +155,63 @@ static void RTC_SYNC_ProcessCommand(char *command)
 
         return;
     }
+        /* 감시 예약 설정 저장 */
+    if (strncmp(command, "W ", 2) == 0)
+    {
+        ScheduleConfig config;
 
+        unsigned int enabled;
+        unsigned int start_time;
+        unsigned int end_time;
+
+        char extra;
+
+        if (sscanf(
+                command,
+                "W %u %u %u %c",
+                &enabled,
+                &start_time,
+                &end_time,
+                &extra
+            ) != 3)
+        {
+            RTC_SYNC_SendBluetooth("$ER,W_FORMAT\n");
+            return;
+        }
+
+        if (enabled > 1)
+        {
+            RTC_SYNC_SendBluetooth("$ER,W_RANGE\n");
+            return;
+        }
+
+        if (start_time > 2359 ||
+            end_time > 2359 ||
+            start_time % 100 > 59 ||
+            end_time % 100 > 59)
+        {
+            RTC_SYNC_SendBluetooth("$ER,W_RANGE\n");
+            return;
+        }
+
+        config.enabled = (uint8_t)enabled;
+
+        config.start_hour = start_time / 100;
+        config.start_minute = start_time % 100;
+
+        config.end_hour = end_time / 100;
+        config.end_minute = end_time % 100;
+
+        if (!SCHEDULE_SYNC_Save(&config))
+        {
+            RTC_SYNC_SendBluetooth("$ER,W_WRITE\n");
+            return;
+        }
+
+        RTC_SYNC_SendBluetooth("$OK,W\n");
+
+        return;
+    }
     /* RTC 시간 조회 (앱이 1초마다 폴링) */
     if (strcmp(command, "G") == 0)
     {

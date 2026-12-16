@@ -28,5 +28,6 @@
 #include "logic/buzzer_status.h"
 #include "logic/system_status.h"
 
-
+#include "drivers/storage/eeprom.h"
+#include "app/schedule_sync.h"
 #endif /* DRIVERS_H */

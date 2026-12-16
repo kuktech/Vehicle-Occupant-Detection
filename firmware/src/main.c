@@ -154,7 +154,10 @@ int main(void)
     RTC_SYNC_Init();
     /* 이벤트 동기화 초기화 */
     EVENT_SYNC_Init();
+    /* 예약 설정 EEPROM 초기화 및 로드 */
+    SCHEDULE_SYNC_Init();
     /* 전역 인터럽트 활성화 */
+    
     sei();
 
     /* PC 모니터 초기화 */
